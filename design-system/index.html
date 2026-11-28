@@ -36,6 +36,9 @@
   <symbol id="i-calendar" viewBox="0 0 16 16"><rect x="2.5" y="3.25" width="11" height="10.25" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 6.5h11M5.5 2v2.5M10.5 2v2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
   <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.75V8l2.25 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-paperclip" viewBox="0 0 16 16"><path d="M10.4 4.6 5.2 9.8a2.2 2.2 0 0 0 3.1 3.1l6.1-6.1a3.5 3.5 0 0 0-5-5L3.2 8a4.8 4.8 0 0 0 6.8 6.8l5.2-5.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 16 16"><path d="M2.5 5.5h2l1-1.5h5l1 1.5h2A1.5 1.5 0 0 1 14 7v5.5A1.5 1.5 0 0 1 12.5 14h-9A1.5 1.5 0 0 1 2 12.5V7A1.5 1.5 0 0 1 3.5 5.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8" cy="9.5" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 16 16"><path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
 </svg>
 
 <div class="guide-controls" role="toolbar" aria-label="Opciones de la guía">
@@ -510,6 +513,38 @@
           <li><span class="pin-static">2</span><span><b>Portada</b>: estilo Portada (40/48), una línea y dos botones; a la derecha, la vista de la app</span></li>
           <li><span class="pin-static">3</span><span><b>Franjas</b> alternadas<br><span class="tok">--color-bg-canvas</span> <span class="tok">--color-bg-surface</span></span></li>
           <li><span class="pin-static">▭</span><span><b>Celular</b>: la barra deja "Norvia" y el botón; las secciones se apilan</span></li>
+        </ul>
+      </div>
+
+      <!-- Adjuntos -->
+      <div class="sub" id="adjuntos"><h3 class="t-h2">Adjuntos</h3><p class="muted">Fila baja de botones; formatos como chips neutros abajo a la derecha. Tomar foto abre la cámara (modal), no la galería. El ojo siempre; el bote solo si el backend lo permite.</p></div>
+      <div class="panel anatomy">
+        <div class="anatomy-stage left">
+          <div style="min-width:280px;display:grid;gap:var(--space-2)">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);border:1px dashed var(--color-border-default);border-radius:var(--radius-md);padding:var(--space-2)">
+              <button class="btn btn-secondary"><svg class="icon"><use href="#i-paperclip"/></svg> Adjuntar archivo</button>
+              <button class="btn btn-secondary"><svg class="icon"><use href="#i-camera"/></svg> Tomar foto</button>
+              <span style="margin-left:auto;color:var(--color-text-tertiary)"><svg class="icon"><use href="#i-download"/></svg></span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:var(--space-1)">
+              <span class="t-caption muted">Formatos aceptados</span>
+              <span class="badge badge-neutral">PDF</span>
+              <span class="badge badge-neutral">JPG</span>
+              <span class="badge badge-neutral">PNG</span>
+              <span class="t-caption muted tabular">hasta 10 MB</span>
+            </div>
+            <div class="flex items-center gap-2" style="border:1px solid var(--color-border-default);border-radius:var(--radius-md);padding:var(--space-3)">
+              <svg class="icon"><use href="#i-file"/></svg>
+              <span class="flex-1">bodega.jpg · 240 KB</span>
+              <button class="btn btn-secondary" type="button"><svg class="icon"><use href="#i-eye"/></svg> Ver</button>
+            </div>
+          </div>
+        </div>
+        <ul class="legend">
+          <li><span class="pin-static">1</span><span><b>Fila baja</b> punteada: Adjuntar y Tomar foto (secundarios, 16 px). Sin caja alta de arrastre</span></li>
+          <li><span class="pin-static">2</span><span><b>Formatos aceptados</b> abajo a la derecha: chips neutros + “hasta N MB”<br><span class="tok">--color-bg-subtle</span> <span class="tok">--color-border-default</span></span></li>
+          <li><span class="pin-static">3</span><span><b>Tomar foto</b> pide la cámara en el modal de formulario; no abre archivos</span></li>
+          <li><span class="pin-static">4</span><span><b>Fila</b>: Ver (`eye`) abre la URL prefirmada (foto/PDF en el navegador); Quitar solo si <code>puedeDesactivar</code></span></li>
         </ul>
       </div>
 
