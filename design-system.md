@@ -820,13 +820,33 @@ Las tareas a cargo de la persona (HU-044). Ajustes del 28-11-2026 (rediseño de 
 - **Terminadas:** plegadas al entrar, con un botón "Terminadas (N)" (`chevron-right`/`chevron-down` 16 px, `aria-expanded`).
 - **Acciones por estado:** "Empezar" (pendiente); "Marcar como completada" y "Marcar como pendiente" (en progreso); "Reabrir"
   (completada). Las acciones de estado son botones secundarios; "Volver" queda solo para navegar (§ Volver).
-- **Tarea con evidencia** mientras no se puedan adjuntar archivos (HU-100): aviso info "Esta tarea pide una foto o un PDF
-  como evidencia. Todavía no se pueden adjuntar archivos en Norvia, así que no se puede marcar como completada." No se
-  muestra el botón de completar.
+- **Tarea con evidencia:** sección "Evidencias" en la tarjeta (adjuntar, ver y quitar según lo que mande el backend).
+  Aviso info "Esta tarea pide una foto o un PDF como evidencia." El botón "Marcar como completada" aparece cuando ya hay
+  al menos un archivo activo; si se intenta sin evidencia, el backend responde `plan.falta_evidencia`.
 - **Tarea resaltada** (`/mis-tareas?tarea={id}`, desde la notificación "Ver la tarea"): fondo `--color-bg-selected`, borde
   `--color-focus-ring` y `aria-current`. La pantalla se desplaza hasta ella y le pasa el foco; si está entre las
   terminadas, ese grupo se abre.
 - **Notificaciones:** entre el link ("Ver la tarea", "Ver la política") y "Marcar como leída" hay `--space-4`.
+
+### Adjuntos
+
+Archivos de tareas, eventos, documentos y vínculos. Los formatos, el tamaño y si se puede adjuntar o quitar los decide
+el backend (`puedeSubir`, `tiposPermitidos`, `puedeDesactivar`); el front no fija números ni MIME. Íconos Lucide 16 px,
+trazo 1.5, siempre con texto (salvo el de formato en la fila, que va junto al nombre).
+
+| Parte | Decisión |
+|---|---|
+| Zona | Una sola **fila baja** (`--space-2` de padding, borde punteado `--color-border-default`, `--radius-md`). A la izquierda: **Adjuntar archivo** (`paperclip`) y, si el tipo admite imagen, **Tomar foto** (`camera`); ambos botones secundarios. A la derecha de la fila, `upload` 16 px en `--color-text-tertiary` (arrastre). No hay caja alta de soltar |
+| Formatos | **Debajo, alineados a la derecha:** Caption `--color-text-secondary` “Formatos aceptados”, chips neutros (misma receta que el badge neutro: `--color-bg-subtle`, borde `--color-border-default`, `--radius-sm`, Caption) con la etiqueta corta (PDF, JPG, PNG) y, al lado, `tabular-nums` “hasta N MB”. N y los chips salen del catálogo |
+| Tomar foto | Abre el **modal de formulario** (§ Modal): pide la cámara (`getUserMedia`, cámara trasera si hay), vista previa y pie “Cancelar” + “Capturar”. No abre el selector de archivos ni la galería. Si el navegador niega el permiso, aviso de error en el modal |
+| Fila de archivo | Ícono 16 px (`file-text` pdf/docx/xlsx, `image` fotos) en `--color-text-secondary`, nombre, tamaño y fecha en Caption `tabular-nums`. **Ver** (`eye`) siempre, como link: pide una URL prefirmada corta y la abre en una pestaña. Fotos y PDF se muestran en el navegador (`inline`); Word/Excel se descargan. **Quitar** (`trash-2`) solo si `puedeDesactivar`, en `--color-action-danger` |
+| Quitar | Diálogo de peligro: "¿Quitar «{nombre}»?" · "Dejará de verse en la lista; el registro queda en el historial." En el reporte, antes de enviar: "No se enviará con el reporte." |
+| Vacío | Ícono `paperclip` 32 px y "Todavía no hay archivos." |
+| Error | Aviso error con el motivo (formato o tamaño), sin subir |
+| Envío | Barra "Enviando… N %" (`--color-action-primary` sobre `--color-bg-subtle`) y el botón deshabilitado. Si falla, aviso y se puede reintentar sin perder lo llenado |
+| Imagen | Antes de validar: lado máximo 1600 px, calidad 80 %; si no reduce, se envía el original. PDF, docx y xlsx no se tocan |
+| Reporte de evento | Al menos una evidencia (foto o PDF). Vista previa local; se envían en el mismo POST. Después, quien reportó no las ve |
+| Vínculo | Avatar circular de `--space-16` (64 px): foto o iniciales. “Cambiar foto” reutiliza la zona de adjuntar. Documento de identidad en bloque aparte. Máximo 1: subir otro reemplaza (solo se muestra el activo) |
 
 ### Navegación de sección
 

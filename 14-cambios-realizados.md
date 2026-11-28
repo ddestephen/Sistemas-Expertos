@@ -1,4 +1,4 @@
-# Cambios realizados
+﻿# Cambios realizados
 
 **Para qué sirve:** que **cualquier compañero** (o su IA) entienda **qué problema había**, **por qué se cambió**, **cómo quedó** y **qué trabajo hizo quién**, **leyendo solo este archivo**. Los demás `docs/` guardan el texto oficial para implementar; aquí está la historia y el razonamiento.
 
@@ -14,6 +14,7 @@
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Diseño de la composición de la comisión (HU-028):** bloque de solo lectura en el perfil, debajo del campo de trabajadores, que dice si la empresa debe tener Comisión Mixta y cuántos representantes y suplentes corresponden por parte; se actualiza mientras el admin escribe, y al guardar otro número un aviso info recuerda comunicarlo a la Secretaría (art. 17); se documenta en `design-system.md` § Composición de la comisión | [Ver cambio](#cambio-2026-11-28-diseno-comision) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Diseño del panel de avance:** pantalla `/panel` debajo de Inicio en el menú (admin y Responsable SST), con cinco cards que abren con su cifra (riesgos por nivel, plan, lo que vence en el mes con los recordatorios del reglamento, eventos del año y documentos), sin fila de indicadores aparte y con el color de riesgo solo en el cuadrado del nombre; se documenta en `design-system.md` § Panel de avance | [Ver cambio](#cambio-2026-11-28-diseno-panel) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Extras del MVP:** vuelven al alcance, como Should de E2 y con criterios adaptados, el panel de avance (HU-087 y HU-089, sin equipos, EPP ni informes), las políticas vigentes en un solo documento para imprimir (HU-076) y el cálculo de cuántos representantes exige la Comisión Mixta (HU-028, RN-32). Sin tablas nuevas | [Ver cambio](#cambio-2026-11-28-extras-mvp) |
+| 2026-11-28 | Equipo (redactado con Claude Code) | **Modelo de archivos adjuntos (HU-100, Chat 2):** catálogo global `TipoArchivo`, tabla de empresa `Archivo`, cuatro tablas de enlace con FK compuestas (`ArchivoTarea`, `ArchivoAccidente`, `ArchivoDocumento`, `ArchivoVinculo`), seeder idempotente con 5 tipos, migración `ArchivosYEnlaces`, pruebas de aislamiento y reglas RN-88–RN-96 | [Ver cambio](#cambio-2026-11-28-modelo-archivos) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Landing, versión 4:** misma copia con otra composición para transmitir profesionalismo y confianza (vista de la app en lugar del mapa de calor, franja de respaldo con el reglamento e ISO 45001, títulos centrados, tarjetas con íconos, pasos conectados, cierre enmarcado y pie con columnas) y un estilo tipográfico nuevo, Portada (40/48), solo para el título de la landing | [Ver cambio](#cambio-2026-11-28-landing-v4) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Contenido centrado junto al menú:** en el layout de sesión, cada pantalla se centra en el área a la derecha del menú en lugar de alinearse a la izquierda, y las preguntas frecuentes de la landing van en una columna centrada; en pantallas anchas quedaba un espacio vacío grande de un solo lado | [Ver cambio](#cambio-2026-11-28-contenido-centrado) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Acceso (navegación, lote 6):** la landing nueva aprobada (qué resuelve Norvia, cómo funciona, qué cubre, privacidad y preguntas frecuentes), con su propia barra y una variante con sesión iniciada; el login explica cuándo un enlace directo a una empresa no sirve en el navegador y "Cambiar empresa" pasa a "Buscar otra empresa" | [Ver cambio](#cambio-2026-11-28-navegacion-acceso) |
@@ -22,6 +23,7 @@
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Lo propio de cada persona (navegación, lote 3):** Mis tareas explica por qué una tarea con evidencia todavía no se puede completar, ordena por urgencia, pliega las terminadas y resalta la tarea que abre la notificación ("Ver la tarea"); Reportar un evento vuelve a donde se vino; salir de una encuesta o de un reporte a medio llenar pide confirmación; los diálogos de confirmación van centrados | [Ver cambio](#cambio-2026-11-28-navegacion-lo-propio) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **El inicio muestra lo pendiente (navegación, lote 2):** el inicio deja de repetir el menú como botones y muestra a cada rol lo que tiene por atender (encuesta por responder, tareas vencidas, riesgos sin control, eventos abiertos, borradores), cada cosa con un link a donde se atiende; se documenta en `design-system.md` § Inicio | [Ver cambio](#cambio-2026-11-28-navegacion-inicio) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Marco de navegación del frontend (lote 1):** tres layouts (público, empresa y plataforma), menú lateral por rol en lugar de los botones del inicio, menú de cuenta, panel de menú en celular, 404 dentro del marco y niveles de pantalla (las del menú no llevan "Volver"); se documenta en `design-system.md` § Layouts y navegación, § Menú lateral y § Menú de cuenta | [Ver cambio](#cambio-2026-11-28-navegacion-marco) |
+| 2026-11-27 | Equipo (redactado con Claude Code) | **Correos más confiables y acceso con Microsoft más claro:** un solo proceso envía los correos de notificaciones (la API solo lo despierta), una fila interrumpida se retoma sin duplicar el correo, el botón "Reintentar" ya tiene su permiso, los códigos de activación se envían después de guardar y vencen en 48 horas cuando el alta la hace otra persona, quien entra con Microsoft puede agregar una contraseña, y un token de Microsoft vencido o una cuenta sin activar tienen un mensaje y una salida claros | [Ver cambio](#cambio-2026-11-27-correos-confiables) |
 | 2026-11-27 | Equipo (redactado con Claude Code) | **Activación de cuentas por código, envío por Resend y correo inmediato de notificaciones:** toda cuenta local nueva (empresa, vínculo o encuestado) deja de recibir contraseña temporal y se activa con el mismo código de 6 dígitos de Microsoft (D30, RN-87; tabla **VerificacionCorreoMicrosoft** generalizada a **VerificacionCorreo**); el envío de correo deja SMTP y pasa a la API de Resend; las notificaciones de M11 intentan su correo de inmediato al crearse, con un botón de reintento manual y el estado nuevo `en_proceso` (RN-78) | [Ver cambio](#cambio-2026-11-27-activacion-por-codigo) |
 | 2026-11-26 | Jesús Zepeda | **HU-075 completada:** reporte consolidado `GET /api/riesgos/matriz/reporte` (`riesgo.matriz.reporte`, `ArmadorMatriz`) y vista imprimible apaisada `/riesgos/imprimir` para imprimir o guardar en PDF al vuelo sin guardar archivos (`art. 47.b`, `RN-52`) | [Ver cambio](#cambio-2026-11-26-hu-075) |
 | 2026-11-26 | Jesús Zepeda | **HU-099 completada:** tabla `RegistroAuditoria` inalterable (Code-First + `ProtegerRegistroAuditoriaInterceptor` sin triggers SQL), instrumentación transaccional en M1–M9 (omitiendo acciones anónimas `RN-72`/`D11`), consulta `GET /api/auditoria` (`auditoria.listar`) y vista web `/auditoria` | [Ver cambio](#cambio-2026-11-26-hu-099) |
@@ -701,6 +703,103 @@ Los títulos de cada pantalla, su acción principal, los estados vacíos y el co
 | Layouts, niveles, menú por rol, menú lateral y de cuenta | [design-system.md](design-system.md) § Layouts y navegación, § Menú lateral, § Menú de cuenta |
 | "Volver" y 404 | [design-system.md](design-system.md) § Volver, § Estados de pantalla |
 | Guía visual | [design-system/index.html](design-system/index.html) § Componentes y estados |
+
+## Cambio `2026-11-27-correos-confiables` {#cambio-2026-11-27-correos-confiables}
+
+| | |
+|---|---|
+| **Quién documentó** | Equipo (redactado con Claude Code) |
+| **Fecha** | 27 de noviembre de 2026 |
+| **Alcance** | `08` (D28, D29, D30), `07` (RN-78, RN-81, RN-87), `10` (HU-022, HU-120 y su tarea de front), `12` (vigencia de `VerificacionCorreo.ExpiraEn` y trazabilidad de RN-78), `18` (claim `tiene_password`, errores de `microsoft/identidad`, contrato y permiso de `reintentar-correo`). También el código en `ProyectoFinal/` (backend, frontend y pruebas). Sin migración: se reusa `Notificacion.CorreoProximoIntentoEn` |
+
+### El problema (por qué hubo que cambiar)
+
+1. **El botón "Reintentar" siempre fallaba:** su ruta no estaba en el catálogo de permisos, y el middleware rechaza toda ruta que no esté ahí.
+2. **Una notificación podía quedar sin enviar para siempre:** al tomarla pasaba a `en_proceso`; si el envío se interrumpía (reinicio del servidor en cada deploy, la persona cerraba la página, se caía la base), nadie la retomaba.
+3. **Tres caminos enviaban el mismo correo** (al crear la notificación dentro de la petición, el proceso de fondo y el botón). Aprobar una política para muchas personas hacía la petición lenta.
+4. **Se podían enviar códigos de cuentas que no se crearon:** el alta de vínculos y encuestados enviaba el correo antes de guardar; si el guardado fallaba, el código ya había salido.
+5. **El código de activación vencía en 10 minutos** también cuando la cuenta la creaba otra persona, aunque quien lo recibe puede abrir el correo horas después.
+6. **Quien entraba con Microsoft no podía tener contraseña:** "Cambiar contraseña" decía "Te enviamos un enlace", pero el backend no enviaba nada.
+7. **Una cuenta local sin activar que entraba con Microsoft** recibía "Esa cuenta de Microsoft ya está vinculada a otra cuenta", un mensaje falso desde que las cuentas nuevas también nacen sin contraseña (D30).
+8. **El token de Microsoft vencía en 10 minutos** y, si vencía a mitad del flujo, la persona solo veía un error genérico.
+
+### Qué se decidió y por qué
+
+| Decisión | Qué significa | Por qué ayuda |
+|----------|---------------|---------------|
+| Un solo responsable de enviar | La API guarda la notificación con el correo `pendiente` y avisa al proceso de fondo con una señal en memoria; él envía en milisegundos. El botón la deja `pendiente` para ya y avisa | Nadie compite por la misma fila, las peticiones responden rápido y cerrar la página no corta un envío |
+| Plazo para la fila tomada | Al pasar a `en_proceso` se guarda un plazo de 2 minutos en `CorreoProximoIntentoEn`; al vencer, el proceso de fondo la retoma. La llamada al proveedor tiene un timeout de 20 segundos | Un envío interrumpido ya no deja la fila trabada |
+| Clave anti-duplicados | Cada intento envía al proveedor la clave `notificacion-{Id}-{número de intento}`; si se repite en 24 horas, no manda el correo dos veces | Retomar una fila cuyo correo sí salió no duplica el correo |
+| Permiso `notificacion.reintentar_correo` | Para los cuatro roles, como el resto de la bandeja | El botón funciona |
+| Guardar primero, enviar después | El alta guarda la cuenta con el hash del código y recién después envía el correo; el código en claro solo vive en memoria | Si falla el envío, la persona pide "Reenviar código"; nunca sale un código de una cuenta inexistente |
+| 48 horas para el código del alta | Solo cuando la cuenta la crea otra persona (vínculo o encuestado). El registro de empresa y los reenvíos, que pide la propia persona, siguen en unos 10 minutos. La ventana de 3 envíos cada 10 minutos no cambia | Quien recibe un correo inesperado tiene tiempo de abrirlo sin que el código ya esté vencido |
+| Agregar contraseña con Microsoft | El enlace de HU-022 se envía también a cuentas verificadas sin contraseña, con el texto "agregar una contraseña". El sello del enlace sale del `Id` de la cuenta mientras no hay contraseña; al ponerla cambia y el enlace queda usado | La persona puede entrar con Microsoft o con su correo; demuestra ser dueña del correo al abrir el enlace |
+| Dato `tiene_password` en la sesión | Claim del JWT que la web usa para decir "Agregar contraseña" o "Cambiar contraseña" | Solo cambia un texto; el backend decide con la contraseña real |
+| Cuenta sin activar con Microsoft | `microsoft/identidad` responde 409 `auth.cuenta_sin_activar` y la web lleva a activar la cuenta | Mensaje correcto en vez de "ya vinculada a otra cuenta" |
+| Token de Microsoft de 30 minutos y salida clara al vencer | Si vence, la web lo explica y ofrece volver a entrar con Microsoft conservando la empresa y lo que se hacía | El tiempo alcanza para escribir la contraseña o el código, y si no alcanza la persona sabe qué hacer |
+
+### Cómo quedó (resumen)
+
+- **Correos de notificaciones:** se guardan `pendiente`; solo el proceso de fondo envía, despertado por la API o cada intervalo. Una fila `en_proceso` con su plazo vencido se retoma. Cada intento lleva su clave de idempotencia.
+- **Códigos de activación:** se envían después de guardar; 48 horas si la cuenta la creó otra persona, unos 10 minutos en el registro de empresa y al reenviar. El correo dice la vigencia que corresponde.
+- **Microsoft:** se puede agregar una contraseña; la cuenta sin activar tiene su propio aviso; el token vale 30 minutos y, si vence, se ofrece volver a Microsoft.
+- **Base de datos:** sin cambios de tablas ni migración.
+
+### Qué hizo Claude Code en la práctica
+
+- **Backend:**
+  - `IEnvioInmediatoNotificacion` se reemplazó por `IAvisoCorreosPendientes` (señal en memoria `SenalCorreosPendientes`); `ProcesadorCorreosPendientes` despierta con la señal o cada intervalo; `EnvioNotificacionesPendientes` toma la fila con plazo y retoma las vencidas; `ResendEnvioCorreo` envía `Idempotency-Key` y tiene timeout de 20 segundos.
+  - Los servicios que creaban notificaciones (aprobar documento, medida correctiva, asignar tarea, tarea manual) ahora solo avisan; `ReintentarCorreoServicio` deja la fila pendiente para ya; permiso nuevo en `CatalogoPermisos`.
+  - `AltaDeVinculo` prepara el código sin enviar y lo envía después de guardar (`CrearVinculo`, `CrearEncuestado`, `CrearEncuestadosLote`); `VentanaEnvioCodigo` separa la vigencia de 48 horas de la ventana de envíos; la plantilla `activacion_cuenta` usa `{{Vigencia}}`.
+  - `SolicitarCambioContrasena`, `ConfirmarCambioContrasena` y `TokenCambioContrasena` aceptan cuentas sin contraseña; la plantilla `cambio_contrasena` usa `{{Accion}}`; claim `tiene_password`; error `auth.cuenta_sin_activar`; token de Microsoft de 30 minutos.
+- **Frontend:** `tienePassword` en la sesión; "Agregar contraseña" o "Cambiar contraseña" en el encabezado y la pantalla; `AvisoMicrosoftVencido` compartido en el retorno de Microsoft, la vinculación, la confirmación del código y el registro con Microsoft; aviso para la cuenta sin activar.
+- **Pruebas:** 7 nuevas (correo pendiente sin envío en la petición, fila interrumpida retomada, botón de reintento, clave de idempotencia, agregar contraseña con Microsoft, cuenta sin activar con Microsoft, vigencia de 48 horas) y las de notificaciones ajustadas al nuevo flujo. `dotnet test`: 296 de 296. Frontend: `tsc -b`, `eslint` y `vite build` sin errores.
+- **Pendiente:** confirmar en la documentación de Resend el comportamiento exacto de `Idempotency-Key` y probar en staging.
+
+### Seguimiento por historia
+
+| HU | Doc en repo | Tablero |
+|----|-------------|---------|
+| HU-022 | `10` | [ ] |
+| HU-117 | `18` | [ ] |
+| HU-118 | `08`, `07` | [ ] |
+| HU-120 | `10` | [ ] |
+| HU-020, HU-115 | `07`, `08` | [ ] |
+
+#### HU-022 | Cambiar mi contraseña
+
+| **Antes** | Solo servía a cuentas con contraseña; a una cuenta de Microsoft no le llegaba nada, aunque la pantalla decía que sí. |
+| **Ahora** | Quien entra solo con Microsoft puede agregar una contraseña con el mismo enlace por correo. |
+
+#### HU-117 | Consultar notificaciones
+
+| **Antes** | El botón "Reintentar" existía en la API pero siempre se rechazaba por falta de permiso. |
+| **Ahora** | Funciona: deja el correo pendiente para ya y despierta al proceso de fondo. |
+
+#### HU-118 | Configurar el envío de correos
+
+| **Antes** | Tres caminos enviaban; un envío interrumpido dejaba la fila en `en_proceso` para siempre. |
+| **Ahora** | Un solo proceso envía; las filas interrumpidas se retoman sin duplicar el correo. |
+
+#### HU-120 | Iniciar sesión con Microsoft y vincularla a mi cuenta
+
+| **Antes** | Las cuentas de Microsoft no podían tener contraseña; un token vencido o una cuenta sin activar daban un error genérico o falso. |
+| **Ahora** | Pueden agregar contraseña; el token vale 30 minutos y, si vence, se ofrece volver a Microsoft; la cuenta sin activar tiene su aviso. |
+
+#### HU-020 y HU-115 | Altas de personas
+
+| **Antes** | El correo con el código salía antes de guardar y el código vencía en 10 minutos. |
+| **Ahora** | El correo sale después de guardar y el código vence en 48 horas. |
+
+### Mapa rápido (archivos oficiales)
+
+| Tema | Archivo |
+|------|---------|
+| Decisiones D28, D29, D30 | `08-decisiones-bd.md` |
+| Reglas RN-78, RN-81, RN-87 | `07-reglas-negocio.md` |
+| Historias HU-022, HU-120 | `10-historias-usuario.md` |
+| Contratos (claim, errores de Microsoft, reintento) | `18-contratos-api-mvp.md` |
+
 
 ---
 
@@ -3686,6 +3785,73 @@ Cada bloque es el “commit” documental de esa HU dentro de este cambio.
 | Reglas RN multiempresa y acceso | `07-reglas-negocio.md` |
 | Criterios de todas las HUs | `10-historias-usuario.md` |
 | Tablas y relaciones | `12-modelo-datos.md` |
+
+---
+
+## Cambio `2026-11-28` {#cambio-2026-11-28-modelo-archivos}
+
+| | |
+|---|---|
+| **Quién documentó** | Equipo (redactado con Claude Code) |
+| **Fecha** | 2026-11-28 |
+| **Alcance** | Modelo de archivos adjuntos (D14): catálogo global, tabla de empresa, cuatro tablas de enlace, seeder, migración, pruebas de aislamiento y documentación |
+
+### El problema (por qué hubo que cambiar)
+
+1. M5 (tareas), M6 (accidentes), M9 (documentos) y M2 (perfil de vínculo: fotografía y DNI) necesitan adjuntar archivos binarios, pero no había modelo de datos ni almacenamiento definido más allá de la decisión D14 y el servicio S3 del Chat 1.
+2. El catálogo de tipos de archivo y los permisos por rol no estaban documentados ni implementados.
+
+### Qué se decidió y por qué
+
+| Decisión | Qué significa | Por qué ayuda |
+|----------|---------------|---------------|
+| Catálogo global `TipoArchivo` | Centraliza formatos, tamaños y límites por tipo | Un cambio de política (p. ej. ampliar el tamaño máximo) solo toca el seeder, no el código de cada recurso |
+| Tablas de enlace con FK compuestas | Cada tabla define su recurso y usa `(EmpresaId, RecursoId, ArchivoId)` como PK | La base rechaza referencias cruzadas entre empresas sin código adicional (D15) |
+| `ArchivoVinculo → VinculoEmpresa` (no `Persona`) | La fotografía y el DNI pertenecen a un vínculo, no a una persona global | `Persona` es global; una FK hacia ella rompería el filtro por empresa |
+| `Activo` en `Archivo`, sin borrado | Historial de archivos desactivados; los de tipo `MaximoPorRecurso = 1` quedan como registro | Cumple RN-90 y mantiene trazabilidad sin complicar el esquema |
+
+### Cómo quedó (resumen)
+
+- **Dominio:** enum `RecursoArchivo`, entidad `TipoArchivoCatalogo` (global), entidad `Archivo` (empresa), tablas de enlace `ArchivoTarea`, `ArchivoAccidente`, `ArchivoDocumento`, `ArchivoVinculo`.
+- **Infraestructura:** configuraciones EF Core con FK compuestas y `ON DELETE RESTRICT`; seeder idempotente `TiposArchivoSeeder` con 5 tipos; migración `ArchivosYEnlaces` sin `migrationBuilder.Sql`.
+- **Reglas:** RN-88 a RN-96 en `07-reglas-negocio.md`.
+- **Pruebas:** `AislamientoArchivosTests` (filtro global, sin sesión, FK cruzada en `ArchivoTarea`, FK cruzada en `ArchivoVinculo`).
+- **Corrección del Chat 1:** `AlmacenamientoOpciones` ahora tiene `.Validate(...)` y `.ValidateOnStart()`.
+
+### Qué hizo el equipo en la práctica
+
+- Creó 7 entidades en `Norvia.Domain/Enums/` y `Norvia.Domain/Entities/Archivos/` y `Catalogos/`.
+- Creó 6 configuraciones en `Norvia.Infrastructure/Persistence/Configurations/Archivos/`.
+- Creó `CatalogoTiposArchivo.cs` y `TiposArchivoSeeder.cs` en `Persistence/Seed/`.
+- Actualizó `NorviaDbContext`, `DependencyInjection` e `InicializacionBaseDatos`.
+- Generó la migración `ArchivosYEnlaces` (Code-First).
+- Creó `AislamientoArchivosTests` en `Norvia.Tests/Archivos/`.
+- Actualizó la documentación siguiendo la cadena de verdad (D14, RN-88–RN-96, entidades, §9, HU-100, bitácora, glosario).
+
+### Seguimiento por historia
+
+| HU | Doc en repo | Tablero |
+|----|-------------|---------|
+| HU-100 | [10-historias-usuario.md](10-historias-usuario.md#hu-100--configurar-el-almacenamiento-de-archivos) | [ ] |
+
+#### HU-100 | Configurar el almacenamiento de archivos
+
+| | |
+|---|---|
+| **Antes** | Solo el servicio S3 (`IAlmacenamientoArchivos`) sin modelo de datos ni catálogo de tipos. |
+| **Ahora** | Catálogo `TipoArchivo`, tabla `Archivo` con FK compuestas, cuatro tablas de enlace, seeder, migración y reglas RN-88–RN-96. Los endpoints se implementan en el Chat 3. |
+| **Tablero** | [ ] |
+| **Referencia oficial** | [08-decisiones-bd.md D14](08-decisiones-bd.md), [07-reglas-negocio.md RN-88–RN-96](07-reglas-negocio.md) |
+
+### Mapa rápido (archivos oficiales)
+
+| Tema | Archivo |
+|------|---------|
+| Decisión D14 | `08-decisiones-bd.md` |
+| Reglas RN-88–RN-96 | `07-reglas-negocio.md` |
+| Entidades nuevas | `09-entidades.md` |
+| Tablas y trazabilidad §9 | `12-modelo-datos.md` |
+| HU-100 | `10-historias-usuario.md` |
 
 ---
 

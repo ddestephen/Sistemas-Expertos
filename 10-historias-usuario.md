@@ -316,6 +316,7 @@ Cada historia termina con estos datos:
 - La contraseña solo puede cambiarse después de confirmar la solicitud desde ese correo.
 - La contraseña nueva cumple la política definida en HU-114.
 - Si la misma cuenta permite acceder a varias empresas, el cambio de contraseña aplica a todas.
+- Quien entra solo con Microsoft y no tiene contraseña puede agregar una de la misma forma; después puede entrar también con su correo.
 
 **Módulo:** M1 · **Entrega:** E1 · **Dónde:** Web · **Prioridad:** Should · **Depende de:** HU-018, HU-114 · **Reglas:** ninguna
 
@@ -1465,11 +1466,13 @@ HU-087 y HU-089 volvieron al alcance el 28-11-2026. HU-088 y HU-090 siguen fuera
 **Criterios de aceptación:**
 
 - El almacenamiento de archivos no genera costos para el proyecto.
-- Solo se admiten archivos permitidos y dentro del tamaño aceptado.
+- Solo se admiten archivos cuyo tipo MIME y tamaño correspondan al tipo de archivo configurado.
 - Las fotos y evidencias siguen disponibles aunque el sistema se reinicie.
 - Los archivos de una empresa solo pueden consultarlos personas autorizadas para esa misma empresa.
+- La descarga se realiza únicamente con URL prefirmada de corta duración; sin URL no hay acceso al binario.
+- El tipo de archivo, los formatos permitidos y el límite por recurso están en el catálogo global `TipoArchivo`.
 
-**Módulo:** Técnico · **Entrega:** E1 · **Dónde:** No aplica · **Prioridad:** Must · **Depende de:** HU-091, HU-093 · **Reglas:** RN-05, D14
+**Módulo:** Técnico · **Entrega:** E1 · **Dónde:** No aplica · **Prioridad:** Must · **Depende de:** HU-091, HU-093 · **Reglas:** RN-05, RN-88, RN-89, RN-90, RN-91, D14
 
 ### HU-101 | Crear el frontend web por funcionalidades
 
@@ -1678,7 +1681,9 @@ HU-087 y HU-089 volvieron al alcance el 28-11-2026. HU-088 y HU-090 siguen fuera
 - Si el correo de Microsoft todavía no tiene cuenta en Norvia, se ofrece continuar al registro de empresa (HU-119) con el correo ya completado y bloqueado, y los nombres prellenados y editables. No se muestra nada de otras personas: quien llega ya demostró ser dueño de ese correo.
 - Una persona que ya tiene cuenta con contraseña puede vincular Microsoft desde el inicio de sesión confirmando su contraseña actual; después puede entrar con cualquiera de las dos.
 - Una cuenta de Microsoft no se puede vincular a dos cuentas de Norvia distintas.
-- Las cuentas creadas solo con Microsoft no ofrecen cambiar contraseña (HU-022) ni se les aplica la política de HU-114 mientras no tengan una.
+- Las cuentas creadas solo con Microsoft ofrecen agregar una contraseña (HU-022) en vez de cambiarla; la política de HU-114 se les aplica cuando la agregan.
+- Si la validación con Microsoft vence antes de terminar (por ejemplo, al tardar en escribir la contraseña), se explica qué pasó y se ofrece volver a entrar con Microsoft para continuar donde se iba.
+- Si el correo pertenece a una cuenta de Norvia que todavía no se activó, se explica que primero hay que activarla con el código recibido por correo.
 
 **Módulo:** M1 · **Entrega:** E1 · **Dónde:** Web · **Prioridad:** Should · **Depende de:** HU-018, HU-119 · **Reglas:** RN-57, RN-60, RN-81, RN-82, RN-83, D1, D29
 
@@ -1856,6 +1861,7 @@ Para reconocer con rapidez a qué historia pertenece cada sub-issue, usa el tít
   - **Criterios de aceptación:**
     - El inicio de sesión ofrece Microsoft para la empresa elegida y los mensajes de error no revelan si el correo existe.
     - Quien ya tiene contraseña puede confirmarla para vincular Microsoft.
+    - Si la validación con Microsoft vence a mitad del flujo, explica qué pasó y ofrece volver a Microsoft sin perder lo que se estaba haciendo.
 - **Título:** `HU-120 Back — Validar la cuenta de Microsoft e iniciar sesión por empresa`
   - **Criterios de aceptación:**
     - Valida la identidad con Microsoft, busca la cuenta vinculada y aplica las mismas restricciones de HU-018.

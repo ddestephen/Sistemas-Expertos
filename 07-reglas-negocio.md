@@ -30,12 +30,12 @@ Las reglas con artículo vienen del reglamento hondureño, explicado en el [marc
 | RN-60 | Si la empresa está suspendida, ningún vínculo de esa empresa puede iniciar sesión |
 | RN-61 | **Fuera de alcance (recorte 13-11-2026).** El cargo en la comisión no sustituye ni amplía los permisos del rol en el vínculo |
 | RN-62 | El nombre completo de una persona se obtiene de sus columnas de nombre; no se guarda como texto concatenado |
-| RN-81 | Toda cuenta de **Acceso** debe poder iniciar sesión por al menos un medio: una contraseña o un proveedor vinculado en **AccesoProveedor** (D29). Una cuenta creada con un proveedor no tiene contraseña |
+| RN-81 | Toda cuenta de **Acceso** debe poder iniciar sesión por al menos un medio: una contraseña o un proveedor vinculado en **AccesoProveedor** (D29). Una cuenta creada con un proveedor no tiene contraseña, pero puede agregar una después confirmando su correo (HU-022) |
 | RN-82 | Un proveedor identifica a un solo **Acceso**, y un **Acceso** tiene a lo sumo una cuenta por proveedor |
 | RN-83 | Si alguien entra con un proveedor y su correo ya pertenece a un **Acceso** con contraseña, el proveedor solo se vincula después de confirmar la contraseña actual de ese Acceso |
 | RN-84 | El correo que entrega el proveedor no se puede editar al registrar la empresa; los nombres que entrega se muestran prellenados y sí se pueden editar |
 | RN-86 | Una cuenta nueva con un proveedor de identidad solo se crea después de que quien se registra confirme que el correo es suyo con un código de 6 dígitos enviado a ese correo. El código vence en unos 10 minutos, se permiten pocos envíos y pocos intentos, y no hace falta cuando el correo ya tiene cuenta o esa cuenta del proveedor ya está vinculada |
-| RN-87 | Toda cuenta local nueva (registro de empresa, alta de vínculo o de encuestado) nace sin contraseña: se activa con un código de 6 dígitos enviado a su correo, con la misma expiración y los mismos límites de envíos e intentos de RN-86. Quien da el alta (un administrador u otro operador) nunca conoce ni fija esa contraseña; la persona la elige al activar su cuenta. Reenviar el código genera uno nuevo y respeta la misma ventana de envíos |
+| RN-87 | Toda cuenta local nueva (registro de empresa, alta de vínculo o de encuestado) nace sin contraseña: se activa con un código de 6 dígitos enviado a su correo, con los mismos límites de envíos e intentos de RN-86. Si la cuenta la crea otra persona (alta de vínculo o de encuestado), el código vence en 48 horas; si la crea la propia persona (registro de empresa) o pide un reenvío, en unos 10 minutos. Quien da el alta (un administrador u otro operador) nunca conoce ni fija esa contraseña; la persona la elige al activar su cuenta. Reenviar el código genera uno nuevo y respeta la misma ventana de envíos |
 | RN-85 | Cuando la persona ya existe (misma cuenta de **Acceso**), registrar otra empresa reutiliza su **Persona**: sus nombres y datos ya guardados no se sobrescriben desde el registro; solo se completan los datos que estaban vacíos, como el documento o el teléfono. Cambiar un dato ya guardado se hace desde el perfil |
 
 ## Autorización (RBAC)
@@ -159,5 +159,19 @@ Las reglas con artículo vienen del reglamento hondureño, explicado en el [marc
 |---|---|
 | RN-75 | Publicar una versión vigente de una política crea una notificación para cada vínculo activo de la empresa, visible en Norvia y enviada por correo |
 | RN-77 | Asignar una tarea notifica a su responsable en Norvia y por correo |
-| RN-78 | Al crear la notificación se intenta enviar el correo de inmediato; si falla, la notificación sigue visible en Norvia y el envío queda pendiente para que un proceso de fondo lo reintente, con una espera que crece en cada intento, hasta un máximo. Quien recibió la notificación también puede reintentar el envío de inmediato con un botón, sin esperar a ese proceso; un intento no deja que otro envíe el mismo correo a la vez |
+| RN-78 | Al crear la notificación su correo sale en cuanto el proceso de fondo la toma (Norvia le avisa en ese momento); si falla, la notificación sigue visible en Norvia y el envío queda pendiente para que un proceso de fondo lo reintente, con una espera que crece en cada intento, hasta un máximo. Quien recibió la notificación también puede pedir un reintento con un botón: el correo vuelve a quedar pendiente para enviarse ya y se despierta al proceso de fondo, que es el único que envía; un intento no deja que otro envíe el mismo correo a la vez, y un envío que se interrumpió se retoma sin duplicar el correo |
 | RN-79 | Cada operador con vínculo solo ve y marca como leídas sus propias notificaciones |
+
+## Archivos adjuntos
+
+| Código | Regla |
+|---|---|
+| RN-88 | Solo se pueden subir archivos cuyo MIME esté en la lista blanca del `TipoArchivo` y cuyo tamaño no supere el máximo del tipo. La firma real del archivo (magic bytes) debe coincidir con el MIME declarado |
+| RN-89 | La clave del objeto en el bucket la genera el servidor con el patrón `empresas/{empresaId}/{recurso}/{recursoId}/{archivoId}`; el cliente nunca la elige |
+| RN-90 | Si un tipo tiene `MaximoPorRecurso = 1`, al subir un archivo nuevo del mismo tipo se desactiva el anterior (queda en historial); no se puede tener dos activos del mismo tipo para el mismo recurso |
+| RN-91 | La descarga de un archivo solo se otorga con URL prefirmada de corta duración (~5 minutos); los archivos no son accesibles directamente desde el bucket |
+| RN-92 | Un archivo de tipo `evidencia_tarea` solo lo puede subir o ver el `admin_empresa`, el `responsable_sst`, o el `colaborador` responsable de esa tarea. Solo puede desactivarlo quien lo subió (y solo si la tarea no está completada), o el `admin_empresa` y el `responsable_sst` |
+| RN-93 | Un archivo de tipo `evidencia_evento` puede subirlo cualquier vínculo al reportar el evento (incluido el encuestado). Después del reporte, solo puede subirlo el `admin_empresa` o el `responsable_sst`. Solo el `responsable_sst` puede desactivarlo. Ningún `colaborador` ni `encuestado` puede ver ni descargar evidencias de eventos para proteger el anonimato (D11) |
+| RN-94 | Un archivo de tipo `anexo_documento` solo lo puede subir o desactivar el `admin_empresa` o el `responsable_sst`. El `colaborador` y el `encuestado` solo pueden ver y descargar anexos de documentos en estado `vigente` |
+| RN-95 | Un archivo de tipo `documento_identidad` solo puede subirlo o desactivarlo el `admin_empresa`, el `responsable_sst`, o el vínculo dueño del archivo. Solo el `admin_empresa`, el `responsable_sst` y el vínculo dueño pueden descargarlo |
+| RN-96 | Un archivo de tipo `fotografia` puede subirlo o desactivarlo cualquier vínculo para sí mismo, o el `admin_empresa` y el `responsable_sst` para cualquier vínculo. Cualquier vínculo activo de la empresa puede ver las fotografías de cualquier otro vínculo |
