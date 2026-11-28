@@ -312,6 +312,7 @@ src/
    - **Lector propio, sin dependencia:** `shared/documentos/markdown.ts` entiende solo lo que usan las políticas y los procedimientos (títulos `#` a `###`, párrafos, listas con viñetas o numeradas, `**negrita**` y `*cursiva*`) y además los `[Completar: …]`, que se resaltan. Lo demás se muestra como texto.
    - **La lista de marcadores** está en `shared/documentos/marcadores.ts`, igual que en el backend (`Features/Documentos/Marcadores.cs`); la usa la ayuda del editor de plantillas (HU-023).
    - El editor del borrador (HU-071) es un área de texto con vista previa, y el PDF de HU-074 (y el reporte apaisado de la matriz de riesgos en HU-075, y las políticas vigentes juntas con su portada en HU-076, con un salto de página antes de cada documento) salen de imprimir la vista preparada con `@media print` sin almacenar archivos en servidor.
+7. **Composición de la comisión (HU-028):** el servidor la calcula y la devuelve en `comision` del perfil (RN-32). La web repite la misma tabla de tramos en un archivo propio de `features/empresas/` solo para actualizar el bloque mientras el admin escribe (design-system.md § Composición de la comisión). Al guardar, manda lo que devuelve el servidor. Si cambia la tabla, se cambian los dos lados en el mismo PR.
 
 ## 10. Checklist para cada PR
 

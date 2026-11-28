@@ -22,6 +22,7 @@
   <symbol id="i-home" viewBox="0 0 16 16"><path d="M2.5 7 8 2.5 13.5 7v6a.5.5 0 0 1-.5.5H10V10H6v3.5H3a.5.5 0 0 1-.5-.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
   <symbol id="i-alert-tri" viewBox="0 0 16 16"><path d="M7.13 2.5a1 1 0 0 1 1.74 0l5.5 9.75a1 1 0 0 1-.87 1.5H2.5a1 1 0 0 1-.87-1.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
   <symbol id="i-file" viewBox="0 0 16 16"><path d="M4 1.75h5.25L12.5 5v9.25H4Z M9 1.75V5.25h3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4M3.34 19a10 10 0 1 1 17.32 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 1.75 13 3.5v4c0 3.25-2.25 5.5-5 6.75C5.25 13 3 10.75 3 7.5v-4Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
   <symbol id="i-bell" viewBox="0 0 16 16"><path d="M4 6.5a4 4 0 0 1 8 0c0 3 1.25 4.5 1.75 5H2.25C2.75 11 4 9.5 4 6.5ZM6.75 13.75a1.4 1.4 0 0 0 2.5 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-user-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="6.5" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.25 12.75c.75-1.5 2.1-2.25 3.75-2.25s3 .75 3.75 2.25" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
@@ -454,6 +455,7 @@
               </div>
               <div class="shell-nav">
                 <a class="nav-item" href="#componentes"><svg class="icon icon-20"><use href="#i-home"/></svg>Inicio</a>
+                <a class="nav-item" href="#componentes"><svg class="icon icon-20"><use href="#i-gauge"/></svg>Panel de avance</a>
                 <span class="shell-grupo">Gestión SST</span>
                 <a class="nav-item" href="#componentes"><svg class="icon icon-20"><use href="#i-file"/></svg>Encuestas</a>
                 <a class="nav-item is-selected" href="#componentes" aria-current="page"><svg class="icon icon-20"><use href="#i-shield"/></svg>Matriz de riesgos</a>
@@ -493,6 +495,71 @@
           <li><span class="pin-static">3</span><span><b>Error de una fuente</b>: en su lugar, con "Reintentar"; las demás se ven igual</span></li>
           <li><span class="pin-static">↕</span><span><b>Hover</b> como fila de tabla<br><span class="tok">--color-bg-subtle</span></span></li>
           <li><span class="pin-static">▭</span><span><b>Celular</b>: el badge baja debajo del detalle</span></li>
+        </ul>
+      </div>
+
+      <!-- Panel de avance -->
+      <div class="sub"><h3 class="t-h2">Panel de avance</h3><p class="muted">Cómo va la empresa (HU-087 y HU-089), para el admin y el Responsable SST. Cada card abre con su cifra en Display y sigue con el desglose; no hay fila de indicadores aparte. No repite el inicio: el inicio dice qué hay por atender.</p></div>
+      <div class="panel anatomy">
+        <div class="anatomy-stage">
+          <div class="stage-stack panel-demo">
+            <section class="card" aria-label="Ejemplo de card de riesgos">
+              <div class="panel-cab"><span class="t-h3">Riesgos</span><a class="link panel-ver" href="#componentes">Ver la matriz<svg class="icon"><use href="#i-chevron-right"/></svg></a></div>
+              <div class="panel-cifra"><span class="t-display tabular">13</span><span class="muted">riesgos confirmados en la matriz</span></div>
+              <ul class="meter-list">
+                <li class="meter-row"><span class="meter-name panel-nivel"><span class="riesgo-sq heat-critico"></span>Crítico <span class="t-caption muted">15–25</span></span><span class="meter-track"><span class="meter-fill" style="width: 9%"></span></span><span class="meter-fig tabular">1 · 9 %</span></li>
+                <li class="meter-row"><span class="meter-name panel-nivel"><span class="riesgo-sq heat-alto"></span>Alto <span class="t-caption muted">10–14</span></span><span class="meter-track"><span class="meter-fill" style="width: 18%"></span></span><span class="meter-fig tabular">2 · 18 %</span></li>
+                <li class="meter-row"><span class="meter-name panel-nivel"><span class="riesgo-sq heat-medio"></span>Medio <span class="t-caption muted">5–9</span></span><span class="meter-track"><span class="meter-fill" style="width: 45%"></span></span><span class="meter-fig tabular">5 · 45 %</span></li>
+                <li class="meter-row"><span class="meter-name panel-nivel"><span class="riesgo-sq heat-bajo"></span>Bajo <span class="t-caption muted">1–4</span></span><span class="meter-track"><span class="meter-fill" style="width: 27%"></span></span><span class="meter-fig tabular">3 · 27 %</span></li>
+              </ul>
+              <div class="panel-pie muted"><span class="panel-par"><span class="badge badge-warning">Sin control</span><span class="tabular">1 alto o crítico</span></span><span class="tabular">2 sin evaluar</span><span class="tabular">4 con evaluación residual</span></div>
+            </section>
+            <section class="card" aria-label="Ejemplo de card de lo que vence en el mes">
+              <div class="panel-cab"><span class="t-h3">Vence en noviembre</span><span class="panel-mes"><button class="icon-btn" aria-label="Mes anterior"><svg class="icon"><use href="#i-chevron-left"/></svg></button><span class="t-label tabular">Noviembre 2026</span><button class="icon-btn" aria-label="Mes siguiente"><svg class="icon"><use href="#i-chevron-right"/></svg></button></span></div>
+              <div class="alert alert-warning"><svg class="icon"><use href="#i-warning"/></svg><div><div class="t-label">Informe anual</div><div>La comisión lo presenta a la Secretaría de Trabajo en la última quincena de noviembre, con copia al IHSS (art. 25.o). Norvia no genera este informe.</div></div></div>
+              <div class="panel-tareas">
+                <a class="panel-tarea" href="#componentes"><span class="tabular">25 nov</span><span class="t-label">Capacitar en el uso de extintores</span><span class="muted">Ana Martínez</span><span class="panel-par"><span class="badge badge-neutral">Pendiente</span><span class="badge badge-error">Vencida</span></span></a>
+                <a class="panel-tarea" href="#componentes"><span class="tabular">30 nov</span><span class="t-label">Instalar barandas en la bodega</span><span class="muted">Carlos Colaborador</span><span class="panel-par"><span class="badge badge-neutral">Pendiente</span></span></a>
+              </div>
+            </section>
+          </div>
+        </div>
+        <ul class="legend">
+          <li><span class="pin-static">1</span><span><b>Card</b>: Título 3 y "Ver …" a la derecha; cifra en Display con su aclaración; desglose. <span class="tok">--space-4</span> entre partes</span></li>
+          <li><span class="pin-static">▦</span><span><b>Grilla</b>: Riesgos 6 · Plan 6 · Vence este mes 12 · Eventos 8 · Documentos 4 (desde 768px); apiladas por debajo</span></li>
+          <li><span class="pin-static">■</span><span><b>Riesgo</b>: el color solo en el cuadrado del nombre, como la leyenda del mapa; la barra es de datos<br><span class="tok">--color-riesgo-{nivel}</span> <span class="tok">--color-dato-serie</span></span></li>
+          <li><span class="pin-static">!</span><span><b>Recordatorios</b>: reunión de la comisión (info, si está obligada) e informe anual (advertencia, en noviembre)</span></li>
+          <li><span class="pin-static">↔</span><span><b>Mes</b>: anterior y siguiente con el mes en el medio (<code>aria-live</code>); "Este mes" fuera del actual</span></li>
+          <li><span class="pin-static">2</span><span><b>Dos fuentes</b>: las cifras y lo que vence cargan y fallan por separado; empresa sin datos, un solo estado vacío</span></li>
+        </ul>
+      </div>
+
+      <!-- Composición de la comisión -->
+      <div class="sub"><h3 class="t-h2">Composición de la comisión</h3><p class="muted">En el perfil (HU-028), debajo del campo "Trabajadores permanentes": si la empresa debe tener Comisión Mixta y cuántos representantes y suplentes corresponden por parte (art. 14). Se actualiza mientras se escribe; Norvia no registra la comisión.</p></div>
+      <div class="panel anatomy">
+        <div class="anatomy-stage">
+          <div class="stage-stack panel-demo">
+            <div class="card">
+              <div class="comision-demo">
+                <div class="comision-cab"><svg class="icon muted"><use href="#i-users"/></svg><span class="t-label">Comisión Mixta de Higiene y Seguridad</span></div>
+                <p>Tu empresa debe tener comisión, con el mismo número de representantes por cada parte.</p>
+                <dl class="comision-partes">
+                  <div class="comision-parte"><dt class="t-caption muted">Por el empleador</dt><dd><span class="t-h2 tabular">1 representante</span> <span>y 1 suplente</span></dd></div>
+                  <div class="comision-parte"><dt class="t-caption muted">Por los trabajadores</dt><dd><span class="t-h2 tabular">1 representante</span> <span>y 1 suplente</span></dd></div>
+                </dl>
+                <p class="t-caption muted">Con 10 a 49 trabajadores permanentes, según el art. 14 del reglamento. Norvia no registra la comisión ni a sus integrantes.</p>
+                <p class="t-caption muted comision-pendiente"><svg class="icon"><use href="#i-clock"/></svg>Se guarda al guardar los cambios del perfil.</p>
+              </div>
+            </div>
+            <div class="alert alert-info"><svg class="icon"><use href="#i-info"/></svg><div><div class="t-label">Comunica el cambio a la Secretaría de Trabajo.</div><div>El reglamento pide avisar los cambios en el número de trabajadores (art. 17). La comisión pasa de 1 a 2 representantes por parte.</div></div></div>
+          </div>
+        </div>
+        <ul class="legend">
+          <li><span class="pin-static">1</span><span><b>Bloque anidado</b> bajo el campo del que sale; no es aviso ni card<br><span class="tok">--color-bg-subtle</span> <span class="tok">--radius-md</span></span></li>
+          <li><span class="pin-static">2</span><span><b>Dos partes</b> iguales: representantes en Título 2 y suplentes; se apilan bajo 480px</span></li>
+          <li><span class="pin-static">3</span><span><b>En vivo</b> con el número escrito, con la línea <svg class="icon"><use href="#i-clock"/></svg> hasta guardar</span></li>
+          <li><span class="pin-static">4</span><span><b>Al guardar otro número</b>: aviso info aparte del de éxito (art. 17) y, si cambia el tramo, cómo queda</span></li>
+          <li><span class="pin-static">0</span><span><b>Menos de 10</b>: solo la frase "no está obligada" (art. 12). <b>Sin el dato</b>: pide completarlo</span></li>
         </ul>
       </div>
 

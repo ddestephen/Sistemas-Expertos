@@ -667,10 +667,12 @@ Cómo se ordena cada pantalla y cómo se llega a ella. Decidido el 27-11-2026 (r
 |---|---|
 | Encuestado | Inicio, Mis encuestas, Políticas y procedimientos, Reportar un evento |
 | Colaborador | Inicio, Mis tareas, Mis encuestas, Políticas y procedimientos, Reportar un evento |
-| Responsable SST | Inicio · **Gestión SST:** Encuestas, Matriz de riesgos, Plan de trabajo, Eventos, Documentos · **Para mí:** Mis tareas, Mis encuestas, Políticas y procedimientos, Reportar un evento · **Empresa:** Perfil de la empresa, Auditoría |
+| Responsable SST | Inicio, Panel de avance · **Gestión SST:** Encuestas, Matriz de riesgos, Plan de trabajo, Eventos, Documentos · **Para mí:** Mis tareas, Mis encuestas, Políticas y procedimientos, Reportar un evento · **Empresa:** Perfil de la empresa, Auditoría |
 | Administrador de empresa | Igual que el Responsable SST, y **Empresa:** Personas, Perfil de la empresa, Auditoría |
 | Staff de plataforma | Inicio, Empresas, Catálogos (sus secciones siguen en la § Navegación de sección) |
 
+- **Panel de avance** (28-11-2026): justo debajo de Inicio, en el bloque sin rótulo, con el ícono `gauge`. Solo lo tienen el
+  admin y el Responsable SST. No va en Gestión SST porque, como Inicio, es una vista de conjunto, no un módulo que se opera.
 - **Grupos solo si hacen falta:** con cinco destinos o menos el menú va sin rótulos.
 - **Notificaciones no es un ítem:** la campana queda siempre a la vista, junto a la empresa.
 - **El menú solo muestra:** cada ruta la protege además su rol en el router y el permiso en el backend.
@@ -734,6 +736,57 @@ el menú, no en el inicio.
   Título 3 y "Cuando haya algo por atender, aparecerá aquí." Un error nunca se muestra como "al día".
 - **Staff:** "Cómo se está usando Norvia." con dos indicadores (empresas registradas, con las suspendidas en la
   aclaración, y personas con acceso vigente) y, si hay empresas suspendidas, una fila que lleva a Empresas.
+
+### Panel de avance
+
+Cómo va la gestión de seguridad y salud de la empresa (HU-087 y HU-089; decidido el 28-11-2026). Lo ven el
+Administrador de empresa y el Responsable SST, en `/panel`. No repite el inicio: el inicio dice qué hay por atender, y el
+panel cómo va la empresa. Por eso el inicio no enlaza al panel.
+
+| Parte | Decisión |
+|---|---|
+| Pantalla | Nivel 1 (sin "Volver") y ancho general (`--layout-max-width`). Título 1 "Panel de avance" y "Cómo va la seguridad y salud en {empresa}. Cifras al {fecha y hora de Honduras}." en Cuerpo `--color-text-secondary`. No tiene acción principal |
+| Grilla | Cinco cards con `--space-6` entre ellas, en 12 columnas: Riesgos (6) y Plan de trabajo (6), Vence este mes (12), y Eventos (8) y Documentos (4). Desde 768 px; por debajo se apilan en ese orden |
+| Card | La card de siempre (`--color-bg-surface`, borde `--color-border-default`, `--radius-lg`, padding `--space-6`) con `--space-4` entre sus partes. Arriba, el Título 3 y, a la derecha, el link "Ver …" (Label con `chevron-right` 16 px). Debajo, la cifra principal en Display (30/36, `tabular-nums`) con su aclaración en Cuerpo secundario en la misma línea, y luego el desglose |
+| Sin fila de indicadores | Cada card abre con su cifra. No hay indicadores sueltos arriba, porque repetirían los números de las cards |
+| Riesgos | Cifra: los riesgos confirmados. Desglose: ListaMedidores de crítico a bajo. El nombre lleva el cuadrado de 10 px de `--color-riesgo-{nivel}` y el rango en Caption ("Alto 10–14"), como la leyenda del mapa de calor. La barra es `--color-dato-serie`, y el % se calcula sobre los evaluados. Al pie, en Cuerpo secundario: badge "Sin control" (advertencia) con "N alto o crítico", "N sin evaluar" y "N con evaluación residual". Link "Ver la matriz" |
+| Plan de trabajo | Cifra: el % completado, con "N de T tareas completadas". Debajo, la barra de avance (la misma pista de 8 px) y cuatro cifras en Título 2 con su rótulo en Caption: Pendientes, En progreso, Completadas y Vencidas, esta última con el badge "Vencida" (error). En Caption: "Las canceladas no cuentan." Sin tareas, la cifra es "—" con "Todavía no hay tareas en el plan", nunca 0 %. Link "Ver el plan" |
+| Vence este mes | Título "Vence en {mes}" (con el año si no es el actual) y, a la derecha, botones de solo ícono "Mes anterior" y "Mes siguiente" (`chevron-left` y `chevron-right`) con el mes en el medio (`aria-live="polite"`). Fuera del mes actual se suma el link "Este mes". Primero los recordatorios del reglamento y después las tareas |
+| Recordatorios | Avisos con título en negrita. **Reunión de la comisión** (info, art. 24): solo si la empresa está obligada a tener comisión (HU-028). **Informe anual** (advertencia, art. 25.o): solo en noviembre. Los dos aclaran que Norvia no registra las reuniones ni genera el informe |
+| Tareas del mes | Tabla de filas de 44 px con encabezado en Caption sobre `--color-bg-subtle`: Fecha, Tarea, Responsable y Estado (badges de la tarea, más "Vencida" si corresponde). Toda la fila lleva a la tarea en el plan. En celular, filas apiladas: la fecha en Caption, el título en Label, el responsable en secundario y los badges. Sin tareas, una línea con `circle-check` 16 px: "Ninguna tarea vence en {mes}." |
+| Eventos | Título "Eventos de {año}". Cifra: los eventos del año sin los descartados. Desglose: ListaMedidores por tipo, en el orden fijo de § Estadísticas de eventos. Al pie: badge "Abierto" (advertencia) y "En investigación" (info), cada uno con su cifra. Link "Ver estadísticas" |
+| Documentos | Cifra: las políticas y los procedimientos vigentes, y "N en borrador" en Cuerpo secundario. Botón secundario "Imprimir las vigentes" (`printer` 16 px), que abre la impresión de HU-076. Link "Ver documentos" |
+| Links | Llevan a la pantalla tal cual, sin filtros: la matriz y el plan no leen filtros de la URL |
+| Celular | Las cards apiladas; el mes baja debajo del título de su card; las cifras del plan pasan a 2 × 2; en ListaMedidores, la barra baja debajo del nombre |
+
+- **Dos fuentes:** las cifras (Riesgos, Plan, Eventos y Documentos) y lo que vence en el mes cargan por separado. Cada
+  fuente tiene su skeleton con la forma de sus cards, después de ~300 ms.
+- **Error de las cifras:** un solo bloque de error en el lugar de las cuatro cards ("No se pudieron cargar las cifras del
+  panel", con "Reintentar"). Vence este mes se sigue viendo, y al revés.
+- **Card sin datos:** se reduce a su cifra en 0 y una línea con `circle-check` ("No se reportaron eventos en {año}.").
+- **Empresa sin ningún dato:** un solo estado vacío (§ Estados de pantalla): ícono `gauge` 32 px, "Todavía no hay datos
+  para el panel", "Cuando identifiques riesgos, armes el plan o se reporten eventos, aquí verás cómo va la empresa." y
+  el botón principal "Ir a la matriz de riesgos". Debajo, Vence este mes solo si hay recordatorios.
+- **Color:** el de riesgo solo en el cuadrado; las barras, de datos; los estados, con sus badges y avisos de siempre. El
+  violeta solo en los links, el ítem del menú y el botón del estado vacío.
+- **Accesibilidad:** cada card es una región (`section` con `aria-labelledby` a su título); cada medidor se enfoca y se
+  anuncia con su cifra ("Alto: 2 riesgos, 18 %"), y la barra del plan con "Avance del plan: 50 %".
+
+### Composición de la comisión (perfil, HU-028)
+
+Cuántos representantes exige la Comisión Mixta según el número de trabajadores permanentes (arts. 12 y 14; decidido el
+28-11-2026). Norvia no registra la comisión: solo hace el cálculo y recuerda el aviso del art. 17.
+
+| Parte | Decisión |
+|---|---|
+| Dónde va | Dentro de la card "Actividad" del perfil, justo debajo del campo "Trabajadores permanentes", que es el dato del que sale. En la vista de solo lectura (Responsable SST), debajo de ese mismo dato |
+| Forma | Bloque anidado de solo lectura: `--color-bg-subtle`, `--radius-md` (menor que el de la card), padding `--space-4` y `--space-3` entre sus partes. Arriba, `users` 16 px en `--color-text-secondary` y "Comisión Mixta de Higiene y Seguridad" en Label. No es un aviso (no comunica un estado) ni una card propia (es parte de la Actividad) |
+| Obligada (10 o más) | "Tu empresa debe tener comisión, con el mismo número de representantes por cada parte." Debajo, dos cifras lado a lado (`<dl>`), cada una en `--color-bg-surface` con borde `--color-border-default`, `--radius-sm` y padding `--space-3`: "Por el empleador" y "Por los trabajadores" en Caption secundario, y "N representantes" en Título 2 (`tabular-nums`) seguido de "y N suplentes". Al pie, en Caption secundario: "Con {tramo} trabajadores permanentes, según el art. 14 del reglamento. Norvia no registra la comisión ni a sus integrantes." Por debajo de 480 px, las cifras se apilan |
+| No obligada (0 a 9) | Solo la frase "Con menos de 10 trabajadores permanentes, tu empresa no está obligada a tener comisión (art. 12 del reglamento)." |
+| Sin el dato | Admin: "Completa el número de trabajadores permanentes para saber si tu empresa debe tener comisión." Responsable SST: "Falta el número de trabajadores permanentes. Pide a quien administra la empresa que lo complete." No repite el aviso de perfil incompleto |
+| Mientras se escribe | El bloque se actualiza en vivo con el número escrito, si es válido (`aria-live="polite"`), y suma en Caption secundario, con `clock` 16 px: "Se guarda al guardar los cambios del perfil." Si el número no es válido, muestra lo guardado y el error queda en el campo. El cálculo de la web es un espejo de la tabla del servidor |
+| Al guardar otro número | Debajo del aviso de éxito, un aviso info aparte con el título "Comunica el cambio a la Secretaría de Trabajo." y el texto "El reglamento pide avisar los cambios en el número de trabajadores (art. 17)." Si cambia el tramo, suma una frase: "La comisión pasa de 1 a 2 representantes por parte.", "Ahora la empresa debe tener comisión, con 1 representante por parte." o "La empresa ya no está obligada a tener comisión." Se quita al volver a editar, igual que el de éxito |
+| Primer registro | Guardar el número por primera vez (antes estaba sin registrar) no muestra el recordatorio: no es un cambio para la Secretaría |
 
 ### Landing
 

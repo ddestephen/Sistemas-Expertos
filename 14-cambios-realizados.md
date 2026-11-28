@@ -10,6 +10,8 @@
 
 | Fecha | Quién | En una frase | Detalle |
 |-------|--------|--------------|---------|
+| 2026-11-28 | Equipo (redactado con Claude Code) | **Diseño de la composición de la comisión (HU-028):** bloque de solo lectura en el perfil, debajo del campo de trabajadores, que dice si la empresa debe tener Comisión Mixta y cuántos representantes y suplentes corresponden por parte; se actualiza mientras el admin escribe, y al guardar otro número un aviso info recuerda comunicarlo a la Secretaría (art. 17); se documenta en `design-system.md` § Composición de la comisión | [Ver cambio](#cambio-2026-11-28-diseno-comision) |
+| 2026-11-28 | Equipo (redactado con Claude Code) | **Diseño del panel de avance:** pantalla `/panel` debajo de Inicio en el menú (admin y Responsable SST), con cinco cards que abren con su cifra (riesgos por nivel, plan, lo que vence en el mes con los recordatorios del reglamento, eventos del año y documentos), sin fila de indicadores aparte y con el color de riesgo solo en el cuadrado del nombre; se documenta en `design-system.md` § Panel de avance | [Ver cambio](#cambio-2026-11-28-diseno-panel) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Extras del MVP:** vuelven al alcance, como Should de E2 y con criterios adaptados, el panel de avance (HU-087 y HU-089, sin equipos, EPP ni informes), las políticas vigentes en un solo documento para imprimir (HU-076) y el cálculo de cuántos representantes exige la Comisión Mixta (HU-028, RN-32). Sin tablas nuevas | [Ver cambio](#cambio-2026-11-28-extras-mvp) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Landing, versión 4:** misma copia con otra composición para transmitir profesionalismo y confianza (vista de la app en lugar del mapa de calor, franja de respaldo con el reglamento e ISO 45001, títulos centrados, tarjetas con íconos, pasos conectados, cierre enmarcado y pie con columnas) y un estilo tipográfico nuevo, Portada (40/48), solo para el título de la landing | [Ver cambio](#cambio-2026-11-28-landing-v4) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Contenido centrado junto al menú:** en el layout de sesión, cada pantalla se centra en el área a la derecha del menú en lugar de alinearse a la izquierda, y las preguntas frecuentes de la landing van en una columna centrada; en pantallas anchas quedaba un espacio vacío grande de un solo lado | [Ver cambio](#cambio-2026-11-28-contenido-centrado) |
@@ -84,6 +86,97 @@
 
 ---
 
+## Cambio `2026-11-28-diseno-comision` {#cambio-2026-11-28-diseno-comision}
+
+| | |
+|---|---|
+| **Quién documentó** | Equipo (redactado con Claude Code) |
+| **Fecha** | 2026-11-28 |
+| **Alcance** | Diseño de la interfaz de HU-028 (composición de la comisión en el perfil), que volvió al alcance ese mismo día. `design-system.md`, la guía visual y su CSS, y una regla del frontend en `16` §9. No cambian el modelo, las reglas, los permisos, las historias ni los contratos. |
+
+### El problema (por qué hubo que cambiar)
+
+1. **HU-028 decía qué calcular, pero no cómo se ve.** El perfil tiene un formulario para el admin y una vista de solo lectura para el Responsable SST, y no había dónde mostrar el resultado.
+2. **El cálculo sale de un dato que se edita en la misma pantalla.** Si solo se actualizara al guardar, junto a un número recién escrito se vería un resultado viejo.
+3. **El recordatorio del art. 17 pide algo fuera de Norvia,** y dentro del aviso de éxito pasaría por parte del "se guardó".
+
+### Qué se decidió y por qué
+
+| Decisión | Qué significa | Por qué ayuda |
+|----------|---------------|---------------|
+| Bajo el campo de trabajadores | Bloque anidado de solo lectura dentro de la card "Actividad" (`--color-bg-subtle`, `--radius-md`), también en la vista de solo lectura | Se ve de qué dato sale. Una card al final, después de "Guardar cambios", parecería otra sección del formulario |
+| Dos partes iguales | "Por el empleador" y "Por los trabajadores", cada una con representantes en Título 2 y suplentes, más el tramo y el art. 14 en Caption | Muestra que ambas partes tienen el mismo número (RN-32) |
+| En vivo mientras se escribe | El bloque usa el número escrito si es válido, con la línea "Se guarda al guardar los cambios del perfil". La web repite la tabla de 6 tramos del servidor (`16` §9, punto 7) | El resultado nunca contradice lo que está en el campo |
+| Aviso info aparte | Al guardar otro número: "Comunica el cambio a la Secretaría de Trabajo" (art. 17) y, si cambia el tramo, cómo queda la comisión. El primer registro del número no lo muestra | La acción pendiente no se pierde dentro del aviso de éxito, y el primer registro no es un cambio para la Secretaría |
+| Textos por caso | Menos de 10 trabajadores: solo "no está obligada" (art. 12). Sin el dato: pedir completarlo (al Responsable SST, pedírselo a quien administra) | Cada caso dice qué significa para la empresa, sin repetir el aviso de perfil incompleto |
+
+### Cómo quedó (resumen)
+
+`design-system.md` tiene la sección nueva § Composición de la comisión (perfil, HU-028), con la ubicación, la forma, los cuatro casos, el comportamiento en vivo, el aviso al guardar y el primer registro. La guía visual muestra el bloque y el aviso info con sus estilos (`.comision-*`). `16` §9 suma el punto 7: el espejo de la tabla de tramos en la web y la regla de cambiar los dos lados en el mismo PR.
+
+### Qué hizo el equipo en la práctica
+
+- Propuesta con un prototipo del perfil para el admin, que edita, y para el Responsable SST, que solo lee, con los tres datos guardados posibles y el recordatorio al guardar. El equipo la aprobó con las tres recomendaciones.
+- Documentación en `design-system.md`, en la guía visual y en `16`. La implementación queda para la rama de HU-028.
+
+### Mapa rápido (archivos oficiales)
+
+| Tema | Archivo |
+|------|---------|
+| Bloque de la comisión | [design-system.md](design-system.md) § Composición de la comisión (perfil, HU-028) |
+| Guía visual | [design-system/index.html](design-system/index.html) § Componentes y estados |
+| Espejo de la tabla en la web | [16-arquitectura-backend-frontend.md](16-arquitectura-backend-frontend.md) §9, punto 7 |
+| Historia y contrato | [10-historias-usuario.md](10-historias-usuario.md#hu-028--calcular-la-composición-de-la-comisión) y [18-contratos-api-mvp.md](18-contratos-api-mvp.md) § M2 |
+
+---
+
+## Cambio `2026-11-28-diseno-panel` {#cambio-2026-11-28-diseno-panel}
+
+| | |
+|---|---|
+| **Quién documentó** | Equipo (redactado con Claude Code) |
+| **Fecha** | 2026-11-28 |
+| **Alcance** | Diseño de la interfaz del panel de avance (HU-087 y HU-089), que volvió al alcance ese mismo día. Solo `design-system.md`, la guía visual y su CSS. No cambian el modelo, las reglas, los permisos, las historias ni los contratos. |
+
+### El problema (por qué hubo que cambiar)
+
+1. **El panel volvió al alcance sin diseño.** No tenía pantalla, ni lugar en el menú, ni forma de mostrar sus cifras.
+2. **Podía repetir el inicio,** que desde el lote 2 de navegación ya lista lo que hay por atender.
+3. **Los riesgos por nivel tientan a pintar barras de colores,** pero el design system reserva el color de riesgo para la etiqueta y el mapa de calor.
+
+### Qué se decidió y por qué
+
+| Decisión | Qué significa | Por qué ayuda |
+|----------|---------------|---------------|
+| Debajo de Inicio | `/panel`, nivel 1, en el bloque sin rótulo del menú, con el ícono `gauge`. Solo para el admin y el Responsable SST | Como Inicio, es una vista de conjunto. Gestión SST agrupa módulos que se operan |
+| Cada card abre con su cifra | Título 3 y "Ver …", la cifra en Display y el desglose. Sin fila de indicadores arriba | Ningún número aparece dos veces |
+| Cinco cards en la grilla | Riesgos (6) y Plan (6), Vence este mes (12), y Eventos (8) y Documentos (4). En celular se apilan | Lo más consultado queda arriba, y lo que vence ocupa todo el ancho por su tabla |
+| Color de riesgo solo en el cuadrado | Los niveles son una ListaMedidores con el cuadrado y el rango en el nombre, como la leyenda del mapa de calor, y la barra azul de datos | Respeta la regla de color de riesgo y reutiliza un componente existente |
+| Recordatorios como avisos | La reunión de la comisión (info, si está obligada) y el informe anual (advertencia, en noviembre), arriba de las tareas del mes | Se ve qué pide la ley aunque Norvia no lo registre |
+| Links sin filtros | "Ver …" lleva a la pantalla tal cual | La matriz y el plan no leen filtros de la URL; agregarlos sería otro cambio |
+| El inicio no enlaza al panel | El panel solo se abre desde el menú | Al inicio solo llega lo que pide una acción |
+| Dos fuentes | Las cifras y lo que vence cargan y fallan por separado. Una empresa sin datos tiene un solo estado vacío | Sigue las reglas de § Estados de pantalla y del inicio |
+
+### Cómo quedó (resumen)
+
+`design-system.md` tiene la sección nueva § Panel de avance, con cada card, los recordatorios, la tabla del mes, celular, los estados, el color y la accesibilidad. El menú por rol suma "Panel de avance" debajo de Inicio para el Responsable SST y el admin. La guía visual muestra el ítem en el menú de ejemplo y dos cards de ejemplo (Riesgos y Vence este mes), con sus estilos en `design-system.css` (`.panel-*`).
+
+### Qué hizo el equipo en la práctica
+
+- Propuesta con un prototipo en escritorio y en celular, con sus estados y el cambio de mes. El equipo la aprobó con las cuatro recomendaciones: debajo de Inicio, la cifra dentro de cada card, links sin filtros y el inicio sin enlace al panel.
+- Documentación en `design-system.md` y en la guía visual. La implementación queda para la rama de HU-087 y HU-089.
+
+### Mapa rápido (archivos oficiales)
+
+| Tema | Archivo |
+|------|---------|
+| Panel de avance | [design-system.md](design-system.md) § Panel de avance |
+| Menú por rol | [design-system.md](design-system.md) § Layouts y navegación |
+| Guía visual | [design-system/index.html](design-system/index.html) § Componentes y estados |
+| Historias y contratos | [10-historias-usuario.md](10-historias-usuario.md) (HU-087, HU-089) y [18-contratos-api-mvp.md](18-contratos-api-mvp.md#anexo-panel) |
+
+---
+
 ## Cambio `2026-11-28-extras-mvp` {#cambio-2026-11-28-extras-mvp}
 
 | | |
@@ -121,7 +214,7 @@
   - los eventos del año por tipo, sin los descartados, y los abiertos o en investigación;
   - los documentos vigentes y en borrador.
 - **HU-089 (M12):** `GET api/panel/vencimientos?mes=yyyy-MM` (`panel.vencimientos`) devuelve las tareas que vencen en el mes, si la empresa está obligada a tener comisión y los recordatorios del mes.
-- **Pendiente de diseño:** la pantalla del panel, su entrada en el menú lateral y el bloque de la comisión en el perfil todavía no están en `design-system.md`. Se definen paso a paso, como el resto de la interfaz.
+- **Pendiente de diseño:** la pantalla del panel, su entrada en el menú lateral y el bloque de la comisión en el perfil todavía no están en `design-system.md`. Se definen paso a paso, como el resto de la interfaz. El panel y su entrada en el menú quedaron definidos el mismo día ([diseño del panel](#cambio-2026-11-28-diseno-panel)); el bloque de la comisión en el perfil, también ([diseño de la comisión](#cambio-2026-11-28-diseno-comision)).
 
 ### Qué hizo el equipo en la práctica
 
