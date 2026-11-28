@@ -313,7 +313,7 @@ Registro cronológico e inalterable de acciones clave de gestión dentro de cada
 
 ---
 
-## M9 — Documentos (HU-070 a HU-074 ✅)
+## M9 — Documentos (HU-070 a HU-074 y HU-076 ✅)
 
 Políticas y procedimientos de la empresa (D13). El Responsable SST genera, edita, aprueba y crea versiones nuevas; el admin consulta (incluyendo el historial de versiones). Las versiones vigentes las consultan todas las personas de la empresa (HU-074). Detalle en el [anexo](#anexo-documentos).
 
@@ -330,7 +330,7 @@ Políticas y procedimientos de la empresa (D13). El Responsable SST genera, edit
 | HU-073 | GET | `api/documentos/{id}/versiones/{versionId}` | — | `DocumentoDetalleResponseDto` | `documento.version.ver` | `admin_empresa`, `responsable_sst` | ✅ |
 | HU-074 | GET | `api/documentos/vigentes` | `?buscar=` | `DocumentoVigenteResumenResponseDto[]` | `documento.vigentes` | `admin_empresa`, `responsable_sst`, `colaborador`, `encuestado` | ✅ |
 | HU-074 | GET | `api/documentos/vigentes/{id}` | — | `DocumentoVigenteResponseDto` | `documento.vigente.ver` | los mismos | ✅ |
-| HU-076 | GET | `api/documentos/vigentes/impresion` | — | `ImpresionDocumentosVigentesResponseDto` | `documento.vigentes.impresion` | `admin_empresa`, `responsable_sst` | 🚧 |
+| HU-076 | GET | `api/documentos/vigentes/impresion` | — | `ImpresionDocumentosVigentesResponseDto` | `documento.vigentes.impresion` | `admin_empresa`, `responsable_sst` | ✅ |
 
 ---
 
@@ -2472,7 +2472,7 @@ Cada medida correctiva crea una `Tarea` del plan de trabajo con origen `accident
 
 ---
 
-### M9 — Documentos (HU-070 a HU-074 ✅) {#anexo-documentos}
+### M9 — Documentos (HU-070 a HU-074 y HU-076 ✅) {#anexo-documentos}
 
 La **versión de trabajo** de un documento es su borrador si tiene uno; si no, la vigente. Los enums van en snake_case: `tipoDocumento` (`politica`, `procedimiento`) y `estado` (`borrador`, `vigente`, `reemplazada`).
 
@@ -2627,7 +2627,7 @@ La versión vigente del documento, solo con lo que se publica: sin plantilla, si
 
 **Errores:** 404 `documentos.no_encontrado` (no existe, es de otra empresa o solo tiene un borrador) · 401 · 403.
 
-#### `GET /api/documentos/vigentes/impresion` (HU-076) — 🚧
+#### `GET /api/documentos/vigentes/impresion` (HU-076)
 
 Todas las versiones vigentes de la empresa en una sola respuesta, para que la web arme un solo documento con portada y lo imprima o lo guarde como PDF con `@media print` (16-arquitectura §9). No hay PDF en el servidor y no se guarda nada (RN-52). Solo versiones `vigente` (RN-51): sin borradores ni reemplazadas. El orden es primero las políticas y después los procedimientos, cada grupo por título.
 

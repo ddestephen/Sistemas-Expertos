@@ -10,6 +10,7 @@
 
 | Fecha | Quién | En una frase | Detalle |
 |-------|--------|--------------|---------|
+| 2026-11-28 | Equipo (redactado con Claude Code) | **Políticas vigentes impresas juntas (HU-076):** el Administrador de empresa y el Responsable SST imprimen o guardan en PDF, en un solo documento, todas las políticas y los procedimientos vigentes: una portada con los datos de la empresa, la fecha de generación y la lista de documentos, y cada documento en una página nueva con su versión, su fecha de aprobación y quién la aprobó. No incluye borradores ni versiones reemplazadas, avisa si no hay documentos vigentes y Norvia no guarda el archivo (RN-51, RN-52). Un permiso nuevo, sin tablas nuevas | [Ver cambio](#cambio-2026-11-28-hu-076) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Composición de la comisión implementada (HU-028):** el perfil devuelve cuántos representantes y suplentes exige la Comisión Mixta por cada parte, según el número de trabajadores permanentes (RN-32), calculado sin guardarlo; la web lo muestra debajo de ese número, se actualiza mientras el admin escribe y, al guardar otro número, recuerda comunicar el cambio a la Secretaría de Trabajo (art. 17). Sin tablas, endpoints ni permisos nuevos | [Ver cambio](#cambio-2026-11-28-hu-028) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Diseño de la composición de la comisión (HU-028):** bloque de solo lectura en el perfil, debajo del campo de trabajadores, que dice si la empresa debe tener Comisión Mixta y cuántos representantes y suplentes corresponden por parte; se actualiza mientras el admin escribe, y al guardar otro número un aviso info recuerda comunicarlo a la Secretaría (art. 17); se documenta en `design-system.md` § Composición de la comisión | [Ver cambio](#cambio-2026-11-28-diseno-comision) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Diseño del panel de avance:** pantalla `/panel` debajo de Inicio en el menú (admin y Responsable SST), con cinco cards que abren con su cifra (riesgos por nivel, plan, lo que vence en el mes con los recordatorios del reglamento, eventos del año y documentos), sin fila de indicadores aparte y con el color de riesgo solo en el cuadrado del nombre; se documenta en `design-system.md` § Panel de avance | [Ver cambio](#cambio-2026-11-28-diseno-panel) |
@@ -86,6 +87,69 @@
 | 2026-11-09 | Jonathan | Acceso por **vínculo** por empresa (sin login global); modelo **Persona**; producto **Norvia** | [Ver cambio](#cambio-2026-11-09) |
 
 *(Cada fila nueva se agrega **arriba** de esta tabla.)*
+
+---
+
+## Cambio `2026-11-28-hu-076` {#cambio-2026-11-28-hu-076}
+
+| | |
+|---|---|
+| **Quién documentó** | Equipo (redactado con Claude Code) |
+| **Fecha** | 28 de noviembre de 2026 |
+| **Alcance** | `18-contratos-api-mvp.md` (HU-076 pasa a ✅ en § M9 y en su anexo), `design-system.md` § Documento y la guía visual (leyenda de § Documento). En el código: un endpoint, su permiso, pruebas, la vista imprimible y el botón en Documentos. No cambian el modelo de datos, las reglas ni las historias, y no hay migración |
+
+### El problema (por qué hubo que cambiar)
+
+1. **HU-076 volvió al alcance el mismo día (extras del MVP),** pero cada política o procedimiento vigente solo se podía descargar por separado (HU-074). Para una auditoría o una inspección, la empresa tenía que imprimirlos uno por uno.
+2. **El documento impreso debía mostrar quién lo respalda:** la empresa, la fecha en que se generó y, en cada documento, su versión, cuándo se aprobó y quién lo aprobó.
+3. **La lista de Documentos no sirve para saber si hay vigentes:** muestra el estado de la versión de trabajo, y un documento con un borrador abierto puede tener además una versión vigente.
+
+### Qué se decidió y por qué
+
+| Decisión | Qué significa | Por qué ayuda |
+|----------|---------------|---------------|
+| **Una sola respuesta con todo** | `GET api/documentos/vigentes/impresion` entrega los datos de la empresa (razón social, RTN y dirección), la fecha de generación y todas las versiones vigentes con su contenido, con la misma forma que el documento vigente de HU-074 | La web arma el documento completo con una sola consulta, y reutiliza lo que ya muestra HU-074 |
+| **Solo versiones vigentes, en el orden de HU-074** | Sin borradores ni versiones reemplazadas (RN-51). Primero las políticas y después los procedimientos, cada grupo por título | Se imprime exactamente lo que está en vigor, en el mismo orden que ve la empresa |
+| **Solo el admin y el Responsable SST** | Permiso nuevo `documento.vigentes.impresion`. El colaborador y el encuestado siguen descargando cada documento por separado desde HU-074 | Cumple el criterio de la historia sin quitar nada a los demás roles |
+| **La ruta va antes que `vigentes/{id}`** | Se declara primero en el controller y en el catálogo de permisos; la restricción `guid` del id impide que "impresion" se tome por un id | Evita que la ruta nueva responda como un documento inexistente |
+| **Se imprime desde el navegador** | La vista `/documentos/imprimir` usa `@media print`, como HU-074 y HU-075. Cada documento empieza en una página nueva y Norvia no guarda el archivo (RN-52) | El mismo mecanismo que ya funciona, sin generar PDF en el servidor |
+| **El botón aparece siempre que haya documentos** | "Imprimir las vigentes" (secundario, ícono `printer`) está en Documentos junto a "Generar documento". Si no hay vigentes, la vista lo avisa y no ofrece imprimir | La lista no sabe si hay vigentes (punto 3 del problema); el aviso queda en un solo lugar |
+
+### Cómo quedó (resumen)
+
+- **API:** `GET api/documentos/vigentes/impresion` con la respuesta de [18](18-contratos-api-mvp.md#anexo-documentos) § M9. Responde 403 al colaborador, al encuestado y al staff de plataforma. Si no hay vigentes, `documentos` llega vacío.
+- **Web:**
+  - **Documentos:** botón secundario "Imprimir las vigentes".
+  - **`/documentos/imprimir`:** la portada (título "Políticas y procedimientos vigentes", fecha de generación en hora de Honduras, razón social, RTN, dirección y la lista numerada de documentos) y después cada documento con su título, la línea "Política · versión 2 · vigente desde el 25 nov 2026 · aprobada por …" y el contenido. Arriba, el botón principal "Imprimir / Guardar PDF".
+  - **Al imprimir:** solo la portada y los documentos, sin la barra de la app ni los botones, cada documento en una página nueva. El navegador propone el nombre "Políticas y procedimientos vigentes — {razón social}".
+  - **Sin vigentes:** estado vacío "No hay documentos vigentes para imprimir", con el enlace a Documentos.
+
+### Trabajo hecho
+
+- **Pruebas nuevas en el backend** (`Norvia.Tests/Documentos/ImprimirVigentesTests.cs`):
+  - el admin y el Responsable SST reciben solo las vigentes de su empresa, primero las políticas y después los procedimientos, cada grupo por título;
+  - una versión reemplazada no sale (solo su versión 2 aprobada), y un borrador abierto sobre una vigente tampoco: sale la vigente;
+  - una empresa sin vigentes recibe la lista vacía;
+  - aislamiento entre empresas (HU-098): la portada y los documentos son siempre de la empresa de la sesión, nunca de otra;
+  - el colaborador, el encuestado y el staff de plataforma reciben 403.
+
+  Pasan las 334 pruebas del backend.
+- **La web compila y pasa el lint.** La web no tiene pruebas automáticas. Se comprobó en Chrome, con una página de prueba que usa las mismas reglas de impresión, que la portada y cada documento salen en páginas separadas. La pantalla no se probó todavía en el navegador contra la API, ni la impresión en Firefox.
+
+| HU | Antes | Ahora |
+|---|---|---|
+| HU-076 | Reabierta (E2, Should) y sin construir; el contrato la marcaba 🚧 | El admin y el Responsable SST imprimen o guardan en PDF todas las vigentes en un solo documento, con portada y una página por documento; ✅ en el contrato |
+
+### Mapa rápido (archivos oficiales)
+
+| Tema | Archivo |
+|------|---------|
+| Historia y sub-issues | [10-historias-usuario.md](10-historias-usuario.md#hu-076--generar-las-políticas-en-pdf) |
+| Reglas | [07-reglas-negocio.md](07-reglas-negocio.md) RN-51, RN-52 |
+| Contrato | [18-contratos-api-mvp.md](18-contratos-api-mvp.md#anexo-documentos) § M9 |
+| Diseño de la vista | [design-system.md](design-system.md) § Documento (Imprimir las vigentes) |
+| Impresión con `@media print` | [16-arquitectura-backend-frontend.md](16-arquitectura-backend-frontend.md) §9, punto 6 |
+| Reapertura de la historia | [Cambio 2026-11-28-extras-mvp](#cambio-2026-11-28-extras-mvp) |
 
 ---
 
