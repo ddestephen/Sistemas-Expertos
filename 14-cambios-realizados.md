@@ -10,6 +10,7 @@
 
 | Fecha | Quién | En una frase | Detalle |
 |-------|--------|--------------|---------|
+| 2026-11-28 | Equipo (redactado con Claude Code) | **Panel de avance implementado (HU-087):** el Administrador de empresa y el Responsable SST ven en una pantalla nueva, debajo de Inicio en el menú, cómo va la gestión de la empresa: los riesgos confirmados por nivel (con la misma evaluación que la matriz), los altos o críticos sin control, los sin evaluar y los que tienen evaluación residual; el avance del plan sin las canceladas, con las vencidas según la misma regla de Mis tareas; los eventos del año por tipo, sin los descartados, con los abiertos y en investigación; y las políticas y procedimientos vigentes y en borrador. Las cifras se calculan al abrir el panel y no muestran datos personales (RN-52). "Vence este mes" queda para HU-089. Un permiso nuevo, sin tablas nuevas | [Ver cambio](#cambio-2026-11-28-hu-087) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Políticas vigentes impresas juntas (HU-076):** el Administrador de empresa y el Responsable SST imprimen o guardan en PDF, en un solo documento, todas las políticas y los procedimientos vigentes: una portada con los datos de la empresa, la fecha de generación y la lista de documentos, y cada documento en una página nueva con su versión, su fecha de aprobación y quién la aprobó. No incluye borradores ni versiones reemplazadas, avisa si no hay documentos vigentes y Norvia no guarda el archivo (RN-51, RN-52). Un permiso nuevo, sin tablas nuevas | [Ver cambio](#cambio-2026-11-28-hu-076) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Composición de la comisión implementada (HU-028):** el perfil devuelve cuántos representantes y suplentes exige la Comisión Mixta por cada parte, según el número de trabajadores permanentes (RN-32), calculado sin guardarlo; la web lo muestra debajo de ese número, se actualiza mientras el admin escribe y, al guardar otro número, recuerda comunicar el cambio a la Secretaría de Trabajo (art. 17). Sin tablas, endpoints ni permisos nuevos | [Ver cambio](#cambio-2026-11-28-hu-028) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Diseño de la composición de la comisión (HU-028):** bloque de solo lectura en el perfil, debajo del campo de trabajadores, que dice si la empresa debe tener Comisión Mixta y cuántos representantes y suplentes corresponden por parte; se actualiza mientras el admin escribe, y al guardar otro número un aviso info recuerda comunicarlo a la Secretaría (art. 17); se documenta en `design-system.md` § Composición de la comisión | [Ver cambio](#cambio-2026-11-28-diseno-comision) |
@@ -87,6 +88,72 @@
 | 2026-11-09 | Jonathan | Acceso por **vínculo** por empresa (sin login global); modelo **Persona**; producto **Norvia** | [Ver cambio](#cambio-2026-11-09) |
 
 *(Cada fila nueva se agrega **arriba** de esta tabla.)*
+
+---
+
+## Cambio `2026-11-28-hu-087` {#cambio-2026-11-28-hu-087}
+
+| | |
+|---|---|
+| **Quién documentó** | Equipo (redactado con Claude Code) |
+| **Fecha** | 28 de noviembre de 2026 |
+| **Alcance** | `18-contratos-api-mvp.md` (HU-087 pasa a ✅ en § M12 y en `GET /api/panel` de su anexo; el anexo sigue 🚧 por HU-089). En el código: un endpoint, su permiso, pruebas, la pantalla del panel, su entrada en el menú y en la lista de pantallas, y dos datos opcionales en la lista de medidores. No cambian el modelo de datos, las reglas, las historias ni `design-system.md`, y no hay migración |
+
+### El problema (por qué hubo que cambiar)
+
+1. **HU-087 volvió al alcance el mismo día (extras del MVP),** pero no había un lugar donde ver cómo va la empresa en conjunto: cada cifra estaba en su módulo (la matriz, el plan, las estadísticas de eventos y los documentos).
+2. **El inicio no sirve para eso:** dice qué hay por atender, no cómo va la gestión. Mezclar las dos cosas lo habría llenado de cifras.
+3. **Las cifras debían coincidir con las de cada módulo.** Si el panel contara los riesgos con otra evaluación, o las tareas vencidas con otra regla, mostraría números distintos de los que la persona ve al entrar al detalle.
+
+### Qué se decidió y por qué
+
+| Decisión | Qué significa | Por qué ayuda |
+|----------|---------------|---------------|
+| **Una sola respuesta con las cuatro cifras** | `GET api/panel` entrega los riesgos, el plan, los eventos del año y los documentos, más la hora del cálculo | La pantalla carga las cuatro cards con una sola consulta, y "Vence este mes" (HU-089) queda como otra fuente aparte |
+| **Se calcula al pedirlo y no se guarda** | No hay tablas ni resúmenes guardados (RN-52); solo se leen estados, tipos y cifras de la empresa de la sesión | Las cifras están siempre al día y no muestran nombres ni datos personales |
+| **Las mismas reglas que cada módulo** | Riesgos: solo los confirmados, por su última evaluación inicial, como la matriz (RN-16); "sin control" es alto o crítico sin ningún control (RN-19). Plan: sin las canceladas; vencida es pendiente o en progreso con la fecha límite antes de hoy en hora de Honduras, igual que Mis tareas. Eventos: los ocurridos en el año en curso de Honduras, sin los descartados (RN-28), como las estadísticas (HU-052). Documentos: los que tienen una versión vigente, y los que tienen un borrador como versión más reciente | El número del panel es el mismo que aparece al seguir su link |
+| **Solo el admin y el Responsable SST** | Permiso nuevo `panel.ver`. El colaborador, el encuestado y el staff reciben 403 | Son quienes gestionan la SST de la empresa |
+| **Debajo de Inicio, sin rótulo** | El ítem "Panel de avance" (ícono `gauge`) va en el mismo bloque que Inicio, no en Gestión SST; la pantalla es de nivel 1 | Como Inicio, es una vista de conjunto y no un módulo que se opera (design-system.md § Layouts y navegación) |
+| **Se reutilizan las piezas existentes** | La lista de medidores, el cuadrado de color de riesgo y los badges de siempre. La lista de medidores acepta ahora una marca y un texto corto junto al nombre, para el cuadrado y el rango ("Alto 10–14") | El color de riesgo queda solo en el cuadrado, y el panel se ve igual que el resto de Norvia |
+
+### Cómo quedó (resumen)
+
+- **API:** `GET api/panel` con la respuesta de [18](18-contratos-api-mvp.md#anexo-panel) § M12. Una empresa sin datos recibe todas las cifras en 0, y el porcentaje del plan en 0.
+- **Web (`/panel`):** título "Panel de avance" y "Cómo va la seguridad y salud en {empresa}. Cifras al {fecha y hora de Honduras}.", sin acción principal. Cuatro cards en una grilla de 12 columnas, que en celular se apilan:
+  - **Riesgos:** cuántos hay confirmados y, de crítico a bajo, cuántos hay en cada nivel, con su % sobre los evaluados. Al pie: "Sin control" con los altos o críticos sin control, los sin evaluar y los que tienen evaluación residual. Link "Ver la matriz".
+  - **Plan de trabajo:** el % completado con "N de T tareas completadas", la barra de avance y las cifras de pendientes, en progreso, completadas y vencidas (con el badge "Vencida"). "Las canceladas no cuentan." Sin tareas, "—" en lugar de 0 %. Link "Ver el plan".
+  - **Eventos de {año}:** cuántos hay y cuántos de cada tipo, en el orden fijo de las estadísticas, con los abiertos y en investigación. Link "Ver estadísticas".
+  - **Documentos:** cuántos hay vigentes y cuántos en borrador, con el botón "Imprimir las vigentes" (HU-076). Link "Ver documentos".
+- **Estados:** skeleton con la forma de las cards; si las cifras fallan, un solo bloque de error con "Reintentar" en lugar de las cuatro cards; una card sin datos se reduce a su cifra y una línea; si la empresa no tiene ningún dato, un solo estado vacío con "Ir a la matriz de riesgos".
+- **Queda para HU-089:** la card "Vence este mes", que va a todo el ancho entre el plan y los eventos.
+
+### Trabajo hecho
+
+- **Pruebas nuevas en el backend** (`Norvia.Tests/Panel/PanelTests.cs`):
+  - los riesgos cuentan por su última evaluación inicial, y los sugeridos no cuentan; "sin control", sin evaluar y con residual;
+  - el plan no cuenta las canceladas; una tarea que vence hoy todavía no está vencida, y una completada nunca lo está;
+  - los eventos son los del año en hora de Honduras (el primer minuto del año cuenta, el último minuto del año anterior no) y sin los descartados;
+  - los documentos vigentes y en borrador: uno con una vigente y un borrador nuevo cuenta en los dos;
+  - una empresa nueva recibe todo en 0, y la respuesta solo tiene cifras y la hora del cálculo;
+  - aislamiento entre empresas (HU-098): cada empresa ve solo sus cifras, también el admin;
+  - el colaborador, el encuestado y el staff de plataforma reciben 403.
+
+  Pasan las 342 pruebas del backend.
+- **La web compila, pasa el lint y genera el build.** La web no tiene pruebas automáticas. Se consultó `GET /api/panel` contra la base local con la empresa de demostración y devolvió la forma del contrato; la pantalla todavía no se revisó en el navegador.
+
+| HU | Antes | Ahora |
+|---|---|---|
+| HU-087 | Reabierta (E2, Should) y sin construir; el contrato la marcaba 🚧 | El admin y el Responsable SST ven las cifras de riesgos, plan, eventos del año y documentos en `/panel`, calculadas al abrirlo; ✅ en el contrato |
+
+### Mapa rápido (archivos oficiales)
+
+| Tema | Archivo |
+|------|---------|
+| Historia y sub-issues | [10-historias-usuario.md](10-historias-usuario.md#hu-087--ver-el-avance-general) |
+| Reglas | [07-reglas-negocio.md](07-reglas-negocio.md) RN-16, RN-19, RN-28, RN-52 |
+| Contrato y cómo se calcula | [18-contratos-api-mvp.md](18-contratos-api-mvp.md#anexo-panel) § M12 |
+| Diseño de la pantalla | [design-system.md](design-system.md) § Panel de avance, § Layouts y navegación |
+| Reapertura de la historia | [Cambio 2026-11-28-extras-mvp](#cambio-2026-11-28-extras-mvp) |
 
 ---
 

@@ -340,7 +340,7 @@ Cifras de la empresa calculadas al pedirlas, sin tablas propias (RN-52). Solo le
 
 | HU | Método | Ruta | Request | Response | Permiso | Roles | Estado |
 |---|---|---|---|---|---|---|---|
-| HU-087 | GET | `api/panel` | — | `PanelResponseDto` | `panel.ver` | `admin_empresa`, `responsable_sst` | 🚧 |
+| HU-087 | GET | `api/panel` | — | `PanelResponseDto` | `panel.ver` | `admin_empresa`, `responsable_sst` | ✅ |
 | HU-089 | GET | `api/panel/vencimientos` | `?mes=yyyy-MM` | `VencimientosMesResponseDto` | `panel.vencimientos` | `admin_empresa`, `responsable_sst` | 🚧 |
 
 ---
@@ -2659,7 +2659,7 @@ Cada elemento de `documentos` tiene la misma forma que `DocumentoVigenteResponse
 
 ### M12 — Panel de avance (HU-087, HU-089) — 🚧 {#anexo-panel}
 
-#### `GET /api/panel` (HU-087)
+#### `GET /api/panel` (HU-087) — ✅
 
 Las cifras se calculan al pedirlas y no se guardan. No incluyen nombres ni datos personales.
 
