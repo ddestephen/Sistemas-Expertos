@@ -4,7 +4,7 @@
 
 Las historias detalladas de cada módulo están en [historias de usuario](10-historias-usuario.md).
 
-**Alcance reducido (13-11-2026):** se construyen M1 a M6, M9, la impresión de la matriz (parte de M10) y M11 como notificaciones internas y por correo. M7, M8 y M12 quedan fuera. No hay áreas: todo se trabaja a nivel de empresa. No hay integración con Google ni app para teléfono.
+**Alcance reducido (13-11-2026):** se construyen M1 a M6, M9, la impresión de la matriz (parte de M10) y M11 como notificaciones internas y por correo. M7 y M8 quedan fuera. El 28-11-2026 volvieron como extras el panel (M12, sin equipos ni EPP), las políticas impresas (M10) y el cálculo de la comisión (M2). No hay áreas: todo se trabaja a nivel de empresa. No hay integración con Google ni app para teléfono.
 
 ## M1. Empresas y acceso
 
@@ -25,7 +25,9 @@ Las historias detalladas de cada módulo están en [historias de usuario](10-his
 - Registrar razón social, RTN, dirección, actividad económica y número de trabajadores permanentes.
 - Elegir el rubro: oficina administrativa, comercio o tienda, maquila o fábrica, o construcción.
 
-La empresa es la única unidad organizativa: no se registran áreas. El cálculo de la composición de la Comisión Mixta quedó fuera de alcance junto con M7.
+- Saber cuántos representantes exige la Comisión Mixta según el número de trabajadores permanentes, y recordar que un cambio en ese número se comunica a la Secretaría de Trabajo (HU-028, desde el 28-11-2026). Norvia no registra la comisión: M7 sigue fuera de alcance.
+
+La empresa es la única unidad organizativa: no se registran áreas.
 
 **Se usa en:** web.
 
@@ -138,7 +140,7 @@ Cuando se aprueba una versión nueva de una política, Norvia avisa a todos los 
 
 ## M10. Reportes
 
-> **Alcance reducido (13-11-2026).** Solo se construye la **matriz de riesgos** para imprimir o descargar en PDF; pasa a E1 junto con M4. Los demás reportes, incluido el informe anual, quedan fuera de alcance.
+> **Alcance reducido (13-11-2026).** Solo se construye la **matriz de riesgos** para imprimir o descargar en PDF; pasa a E1 junto con M4. El 28-11-2026 se sumaron las **políticas vigentes** en un solo documento (HU-076, E2). Los demás reportes, incluido el informe anual, quedan fuera de alcance.
 
 **Propósito:** generar documentos con los datos ya capturados.
 
@@ -181,16 +183,18 @@ La integración con Google Calendar quedó fuera de alcance (recorte del 13-11-2
 
 ## M12. Panel de avance
 
-> **Fuera de alcance (recorte del 13-11-2026).** Se conserva la descripción para no reutilizar el código del módulo; no se construye.
+> **De vuelta en el alcance (28-11-2026), sin equipos, EPP ni informes.** Se construyen HU-087 y HU-089 en E2. HU-088 (equipos y EPP) y HU-090 (documentación por periodo) siguen fuera porque dependen de M8 y de los informes guardados.
 
-**Propósito:** mostrar de un vistazo cómo va la empresa.
+**Propósito:** mostrar de un vistazo cómo va la empresa. El inicio dice qué hay por atender; el panel, cómo va la gestión.
 
-- Riesgos por nivel y riesgos altos sin control.
-- Tareas pendientes y vencidas.
-- Mantenimientos vencidos e inventario de EPP.
-- Obligaciones del mes.
-- Documentación lista para una auditoría.
+- Riesgos por nivel, riesgos altos sin control y riesgos con evaluación residual.
+- Avance del plan: porcentaje completado, tareas pendientes, en progreso y vencidas.
+- Eventos del año por tipo, y los que siguen abiertos o en investigación.
+- Políticas y procedimientos vigentes y en borrador.
+- Lo que vence en el mes: tareas del plan y recordatorios de la ley (la reunión mensual de la comisión y el informe anual de noviembre).
 
-Este módulo no guarda datos propios: lee los de los demás.
+Quedan fuera de alcance los mantenimientos vencidos y el inventario de EPP (M8), y la documentación lista para una auditoría (HU-090).
+
+Lo ven el Administrador de empresa y el Responsable SST. Este módulo no guarda datos propios: lee los de los demás.
 
 **Se usa en:** web.

@@ -10,6 +10,7 @@
 
 | Fecha | Quién | En una frase | Detalle |
 |-------|--------|--------------|---------|
+| 2026-11-28 | Equipo (redactado con Claude Code) | **Extras del MVP:** vuelven al alcance, como Should de E2 y con criterios adaptados, el panel de avance (HU-087 y HU-089, sin equipos, EPP ni informes), las políticas vigentes en un solo documento para imprimir (HU-076) y el cálculo de cuántos representantes exige la Comisión Mixta (HU-028, RN-32). Sin tablas nuevas | [Ver cambio](#cambio-2026-11-28-extras-mvp) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Landing, versión 4:** misma copia con otra composición para transmitir profesionalismo y confianza (vista de la app en lugar del mapa de calor, franja de respaldo con el reglamento e ISO 45001, títulos centrados, tarjetas con íconos, pasos conectados, cierre enmarcado y pie con columnas) y un estilo tipográfico nuevo, Portada (40/48), solo para el título de la landing | [Ver cambio](#cambio-2026-11-28-landing-v4) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Contenido centrado junto al menú:** en el layout de sesión, cada pantalla se centra en el área a la derecha del menú en lugar de alinearse a la izquierda, y las preguntas frecuentes de la landing van en una columna centrada; en pantallas anchas quedaba un espacio vacío grande de un solo lado | [Ver cambio](#cambio-2026-11-28-contenido-centrado) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Acceso (navegación, lote 6):** la landing nueva aprobada (qué resuelve Norvia, cómo funciona, qué cubre, privacidad y preguntas frecuentes), con su propia barra y una variante con sesión iniciada; el login explica cuándo un enlace directo a una empresa no sirve en el navegador y "Cambiar empresa" pasa a "Buscar otra empresa" | [Ver cambio](#cambio-2026-11-28-navegacion-acceso) |
@@ -80,6 +81,113 @@
 | 2026-11-09 | Jonathan | Acceso por **vínculo** por empresa (sin login global); modelo **Persona**; producto **Norvia** | [Ver cambio](#cambio-2026-11-09) |
 
 *(Cada fila nueva se agrega **arriba** de esta tabla.)*
+
+---
+
+## Cambio `2026-11-28-extras-mvp` {#cambio-2026-11-28-extras-mvp}
+
+| | |
+|---|---|
+| **Quién documentó** | Equipo (redactado con Claude Code) |
+| **Fecha** | 2026-11-28 |
+| **Alcance** | Alcance funcional: cuatro historias recortadas el 13-11-2026 vuelven a E2 como extras. Cambian historias, alcance, módulos, roles, marco normativo, una regla (RN-32), la trazabilidad de `12` §9 y los contratos de la API. **No cambia el modelo de datos:** no hay tablas ni columnas nuevas, y no hay decisiones nuevas de base de datos. |
+
+### El problema (por qué hubo que cambiar)
+
+1. **El MVP se veía corto para la presentación.** El recorte del 13-11-2026 dejó afuera el panel, todos los reportes salvo la matriz y todo lo de la Comisión Mixta. Al equipo le quedaba margen para sumar algo sin abrir módulos nuevos.
+2. **Lo que se sumara tenía que ser barato.** Faltan el frontend (25 %), Docker (15 %) y el despliegue (20 %), y lo extra no suma puntos de rúbrica por sí solo. Por eso se buscó lo que no pide tablas nuevas.
+3. **El panel original repetía el inicio.** El lote 2 de navegación (mismo día) ya muestra en el inicio las tareas vencidas, los riesgos altos sin control, los eventos abiertos y los borradores, que era casi todo lo que pedía HU-087.
+4. **Varias historias recortadas dependían de cosas que no existen:** HU-089 hablaba de reuniones y mantenimientos, y HU-076 tenía en los contratos un PDF generado en el servidor, cuando M9 ya imprime desde el navegador.
+
+### Qué se decidió y por qué
+
+| Decisión | Qué significa | Por qué ayuda |
+|----------|---------------|---------------|
+| Reabrir solo lo que no pide tablas | HU-028, HU-076, HU-087 y HU-089. Todo se calcula con datos que ya existen y no se guarda nada (RN-52) | El modelo de 43 tablas no cambia, y tampoco los diagramas ni las migraciones |
+| Todo entra como Should de E2 | Aunque antes eran Must, se reabren como Should | Si falta tiempo, son lo primero en recortarse (`03` § Cómo se construye) |
+| Panel de indicadores, no de pendientes | El panel muestra cifras de conjunto (riesgos por nivel, avance del plan, eventos del año, documentos). La lista de lo que hay que atender queda en el inicio | No repite el inicio, y responde "¿cómo va la empresa?" en la demo |
+| HU-089 con lo que sí existe | Las tareas que vencen en el mes, más dos recordatorios fijos de la ley: la reunión mensual de la comisión (art. 24), si la empresa está obligada a tenerla, y el informe anual en noviembre (art. 25.o) | Conecta el panel con el reglamento sin construir M7 ni los informes |
+| HU-088 y HU-090 siguen fuera | Dependen de M8 (equipos y EPP) y de los informes guardados (HU-080) | No se reabre nada que arrastre otro módulo |
+| HU-028 dentro del perfil | El perfil devuelve si la empresa está obligada a tener comisión y cuántos representantes y suplentes corresponden por parte. No hay endpoint ni permiso nuevo. RN-32 vuelve solo como cálculo | Es una regla pura del art. 14, muy visible y sin costo de modelo |
+| HU-076 impresa en el navegador | Un endpoint entrega juntas las versiones vigentes, y la web arma un documento con portada y lo imprime con `@media print`, como HU-074 y HU-075. Se quita el `GET /api/documentos/{id}/pdf` que estaba en los contratos | Mismo mecanismo que lo que ya funciona, sin generar PDF en el servidor |
+
+### Cómo quedó (resumen)
+
+- **HU-028 (M2):** el perfil muestra la composición de la comisión. Con menos de 10 trabajadores, la empresa no está obligada; de ahí en adelante, de 1 a 5 representantes por parte, cada uno con su suplente. Si el dato falta, pide completarlo. Al cambiar el número de trabajadores, recuerda comunicarlo a la Secretaría (art. 17). El contrato suma el objeto `comision` a `PerfilEmpresaResponseDto`.
+- **HU-076 (M10):** `GET api/documentos/vigentes/impresion` (`documento.vigentes.impresion`, admin y Responsable SST) devuelve la empresa, la fecha y todas las versiones vigentes. La web imprime una portada y cada documento en una página nueva, con su versión, su fecha de aprobación y quién la aprobó.
+- **HU-087 (M12):** `GET api/panel` (`panel.ver`, admin y Responsable SST) calcula:
+  - los riesgos confirmados por nivel inicial, como la matriz, más los que no tienen evaluación, los altos sin control y los que tienen evaluación residual;
+  - el plan: porcentaje completado sin contar las canceladas, y las tareas pendientes, en progreso y vencidas;
+  - los eventos del año por tipo, sin los descartados, y los abiertos o en investigación;
+  - los documentos vigentes y en borrador.
+- **HU-089 (M12):** `GET api/panel/vencimientos?mes=yyyy-MM` (`panel.vencimientos`) devuelve las tareas que vencen en el mes, si la empresa está obligada a tener comisión y los recordatorios del mes.
+- **Pendiente de diseño:** la pantalla del panel, su entrada en el menú lateral y el bloque de la comisión en el perfil todavía no están en `design-system.md`. Se definen paso a paso, como el resto de la interfaz.
+
+### Qué hizo el equipo en la práctica
+
+- Revisó qué historias recortadas daban más a la demo con menos costo, y eligió el panel, las políticas impresas y el cálculo de la comisión.
+- Comparó HU-087 con el inicio del lote 2 y decidió un panel de indicadores en lugar de uno de pendientes.
+- Actualizó la documentación en el orden de la cadena de verdad. `08` no cambia porque no hay decisiones de base de datos nuevas.
+
+### Seguimiento por historia
+
+| HU | Doc en repo | Tablero |
+|----|-------------|---------|
+| HU-028 | Reabierta, E2, Should | [ ] |
+| HU-076 | Reabierta, E2, Should | [ ] |
+| HU-087 | Reabierta, E2, Should | [ ] |
+| HU-089 | Reabierta, E2, Should | [ ] |
+
+#### HU-028 | Calcular la composición de la comisión
+
+| | |
+|---|---|
+| **Antes** | Fuera de alcance (Must). Indicaba los representantes de 10 a 1000 trabajadores, sin decir dónde se mostraba ni qué pasaba con menos de 10 o sin el dato |
+| **Ahora** | E2, Should. Se ve en el perfil (admin y Responsable SST). Con menos de 10 trabajadores, la empresa no está obligada; sin el dato, pide completarlo. Aclara que cada representante lleva su suplente y recuerda comunicar el cambio a la Secretaría. Norvia no registra la comisión. Reglas: arts. 12, 14, 17, RN-32 |
+| **Tablero** | [ ] |
+| **Referencia oficial** | [10-historias-usuario.md](10-historias-usuario.md#hu-028--calcular-la-composición-de-la-comisión) |
+
+#### HU-076 | Generar las políticas en PDF
+
+| | |
+|---|---|
+| **Antes** | Fuera de alcance (Must). Pedía las versiones vigentes con versión y fecha. Dependía de HU-072, y el contrato tenía un PDF por documento generado en el servidor |
+| **Ahora** | E2, Should. Todas las vigentes en un solo documento, con portada (empresa, fecha y lista), una página por documento, y versión, fecha y quién aprobó. Se imprime desde el navegador y no se guarda. Depende de HU-074. Reglas: RN-51, RN-52 |
+| **Tablero** | [ ] |
+| **Referencia oficial** | [10-historias-usuario.md](10-historias-usuario.md#hu-076--generar-las-políticas-en-pdf) |
+
+#### HU-087 | Ver el avance general
+
+| | |
+|---|---|
+| **Antes** | Fuera de alcance (Must). Riesgos por nivel, altos sin control, y tareas pendientes y vencidas. Casi lo mismo que hoy muestra el inicio |
+| **Ahora** | E2, Should. Indicadores de riesgos (por nivel, sin evaluar, sin control, con residual), del plan (porcentaje y estados), de los eventos del año (por tipo, abiertos) y de los documentos (vigentes, borradores), cada uno con link a su detalle. Lo ven el admin y el Responsable SST. Depende de HU-038, HU-039, HU-043, HU-052 y HU-074. Reglas: RN-16, RN-19, RN-28, RN-52 |
+| **Tablero** | [ ] |
+| **Referencia oficial** | [10-historias-usuario.md](10-historias-usuario.md#hu-087--ver-el-avance-general) |
+
+#### HU-089 | Ver las obligaciones del mes
+
+| | |
+|---|---|
+| **Antes** | Fuera de alcance (Should). Reunión mensual, mantenimientos e informes próximos, y en noviembre el informe anual. Dependía de HU-055 (M7) |
+| **Ahora** | E2, Should. Las tareas que vencen en el mes, con paso al mes siguiente y al anterior; el recordatorio de la reunión mensual si la empresa está obligada a tener comisión, y en noviembre el del informe anual. Depende de HU-087 y HU-028. Reglas: arts. 24, 25.o, RN-32 |
+| **Tablero** | [ ] |
+| **Referencia oficial** | [10-historias-usuario.md](10-historias-usuario.md#hu-089--ver-las-obligaciones-del-mes) |
+
+### Mapa rápido (archivos oficiales)
+
+| Tema | Archivo |
+|------|---------|
+| Historias y sub-issues | [10-historias-usuario.md](10-historias-usuario.md) (HU-028, HU-076, M12, Resumen y guía de sub-issues) |
+| RN-32 | [07-reglas-negocio.md](07-reglas-negocio.md) § Comisión y actas |
+| Trazabilidad | [12-modelo-datos.md](12-modelo-datos.md) §9 (RN-19, RN-32, RN-52) y §10 |
+| Contratos | [18-contratos-api-mvp.md](18-contratos-api-mvp.md) § M2, § M9, § M12 y anexos |
+| Alcance y módulos | [03-alcance.md](03-alcance.md), [04-modulos.md](04-modulos.md), [README.md](README.md) |
+| Roles | [05-actores-roles.md](05-actores-roles.md) |
+| Marco normativo | [06-marco-normativo.md](06-marco-normativo.md) (ISO 9.1 y arts. 12, 14, 17, 24, 25.o) |
+| Entidades | [09-entidades.md](09-entidades.md) (M12 sin tablas propias) |
+| Impresión en la web | [16-arquitectura-backend-frontend.md](16-arquitectura-backend-frontend.md) §9 |
+| Glosario | [11-glosario.md](11-glosario.md) (Panel de avance, Comisión Mixta, Suplente) |
 
 ---
 

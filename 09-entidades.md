@@ -60,7 +60,7 @@ El curso exige `EmpresaId` en las tablas transaccionales principales. Aquí se i
 | Con `EmpresaId` | VersionDocumento | Cada versión | M9 |
 | Con `EmpresaId` | Notificacion | Aviso a un vínculo, con su lectura y el estado del correo | M11 |
 
-**M12 (panel) está fuera de alcance.**
+**M12 (panel) no tiene tablas propias:** volvió al alcance el 28-11-2026 y calcula sus cifras a partir de las tablas de M4, M5, M6 y M9, sin guardarlas. Tampoco guardan nada el cálculo de la comisión (HU-028), que sale de `Empresa.TrabajadoresPermanentes`, ni las políticas vigentes impresas (HU-076).
 
 ## Recortadas (13-11-2026)
 

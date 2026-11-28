@@ -15,7 +15,7 @@ Una historia de usuario (HU) dice quién necesita algo, qué necesita y para qu�
 | `HU-091` a `HU-113` | Trabajo técnico exigido por el [curso](02-requisitos-curso.md) o necesario para el producto |
 | `HU-114` a `HU-118` | Historias agregadas el 13-11-2026: política de contraseñas (HU-114), cuentas de encuestados (HU-115), notificaciones (HU-116, HU-117) y correo (HU-118) |
 
-**Alcance reducido (13-11-2026):** las historias marcadas **Fuera de alcance** conservan su código, pero no se construyen. Sus módulos, M7, M8 y M12, y parte de M2, M6, M10 y M11, quedaron fuera; ver [alcance](03-alcance.md).
+**Alcance reducido (13-11-2026):** las historias marcadas **Fuera de alcance** conservan su código, pero no se construyen. Sus módulos, M7, M8 y M12, y parte de M2, M6, M10 y M11, quedaron fuera; ver [alcance](03-alcance.md). El 28-11-2026 volvieron a E2, como Should, HU-028, HU-076, HU-087 y HU-089 (ver la [bitácora](14-cambios-realizados.md#cambio-2026-11-28-extras-mvp)).
 
 Cada historia termina con estos datos:
 
@@ -423,18 +423,21 @@ Cada historia termina con estos datos:
 
 ### HU-028 | Calcular la composición de la comisión
 
-> **Fuera de alcance (recorte del 13-11-2026).** Se conserva para no reutilizar su código; no se construye.
+> **De vuelta en el alcance (28-11-2026),** como extra del MVP, con los criterios adaptados a lo que sí se construye. Es Should para que sea lo primero en recortarse si falta tiempo.
 
 **Como** Responsable SST, **quiero** saber cuántos representantes necesita la comisión, **para** cumplir la ley.
 
 **Criterios de aceptación:**
 
-- Con 10 y 49 trabajadores indica 1 representante por parte.
-- Con 50 y 99 indica 2; con 100 y 499, 3; con 500 y 999, 4; con 1000, 5.
-- El resultado se calcula a partir del número de trabajadores permanentes y se muestra a la persona responsable.
-- Si cambia el número de trabajadores, se recuerda que debe comunicarse a la Secretaría de Trabajo.
+- El perfil de la empresa muestra el resultado, calculado con el número de trabajadores permanentes. Lo ven el Administrador de empresa y el Responsable SST.
+- Con menos de 10 trabajadores indica que la empresa no está obligada a tener comisión.
+- Con 10 a 49 trabajadores indica 1 representante por parte; con 50 a 99, 2; con 100 a 499, 3; con 500 a 999, 4; con 1000 o más, 5.
+- Aclara que el empleador y los trabajadores tienen el mismo número de representantes, y que cada uno lleva su suplente.
+- Si falta el número de trabajadores, pide completarlo en lugar de mostrar un resultado.
+- Al guardar un número de trabajadores distinto, recuerda que el cambio debe comunicarse a la Secretaría de Trabajo.
+- Norvia no registra la comisión ni a sus integrantes.
 
-**Módulo:** M2 · **Entrega:** Fuera de alcance · **Dónde:** Web · **Prioridad:** Must · **Depende de:** HU-026 · **Reglas:** arts. 12, 14, 17, RN-32
+**Módulo:** M2 · **Entrega:** E2 · **Dónde:** Web · **Prioridad:** Should · **Depende de:** HU-026 · **Reglas:** arts. 12, 14, 17, RN-32
 
 ---
 
@@ -1084,16 +1087,20 @@ Cada historia termina con estos datos:
 
 ### HU-076 | Generar las políticas en PDF
 
-> **Fuera de alcance (recorte del 13-11-2026).** Se conserva para no reutilizar su código; no se construye.
+> **De vuelta en el alcance (28-11-2026),** como extra del MVP, con los criterios adaptados a lo que sí se construye. Es Should para que sea lo primero en recortarse si falta tiempo.
 
-**Como** Responsable SST, **quiero** descargar las políticas y procedimientos vigentes, **para** presentarlos o compartirlos.
+**Como** Responsable SST, **quiero** descargar en un solo documento todas las políticas y procedimientos vigentes, **para** presentarlos en una auditoría o inspección, o compartirlos.
 
 **Criterios de aceptación:**
 
-- Incluye solo las versiones vigentes.
-- Cada documento muestra su versión y fecha de aprobación.
+- Incluye solo las versiones vigentes, una después de otra. Cada documento empieza en una página nueva.
+- Empieza con una portada con los datos de la empresa, la fecha de generación y la lista de los documentos incluidos.
+- Cada documento muestra su versión, su fecha de aprobación y quién la aprobó.
+- Se imprime o se guarda en PDF al pedirlo. Norvia no guarda el archivo.
+- Si no hay documentos vigentes, lo avisa y no genera nada.
+- Lo pueden hacer el Administrador de empresa y el Responsable SST. Cada documento por separado ya se descarga desde HU-074.
 
-**Módulo:** M10 · **Entrega:** Fuera de alcance · **Dónde:** Web · **Prioridad:** Must · **Depende de:** HU-072 · **Reglas:** RN-51
+**Módulo:** M10 · **Entrega:** E2 · **Dónde:** Web · **Prioridad:** Should · **Depende de:** HU-074 · **Reglas:** RN-51, RN-52
 
 ### HU-077 | Generar el informe semestral
 
@@ -1270,19 +1277,26 @@ Las notificaciones son internas de Norvia y por correo (D28). Las historias HU-0
 
 ## M12. Panel de avance
 
+HU-087 y HU-089 volvieron al alcance el 28-11-2026. HU-088 y HU-090 siguen fuera porque dependen de M8 (equipos y EPP) y de los informes guardados (HU-080).
+
 ### HU-087 | Ver el avance general
 
-> **Fuera de alcance (recorte del 13-11-2026).** Se conserva para no reutilizar su código; no se construye.
+> **De vuelta en el alcance (28-11-2026),** como extra del MVP, con los criterios adaptados a lo que sí se construye. Es Should para que sea lo primero en recortarse si falta tiempo.
 
-**Como** Responsable SST, **quiero** ver un panel general, **para** saber cómo va la empresa.
+**Como** Responsable SST, **quiero** ver un panel con las cifras de la empresa, **para** saber cómo va su gestión de SST.
 
 **Criterios de aceptación:**
 
-- Muestra riesgos por nivel, riesgos altos o críticos sin control, y tareas pendientes y vencidas.
-- Los datos se calculan a partir de los demás módulos.
-- Cada indicador lleva a su detalle.
+- Muestra los riesgos confirmados por nivel (bajo, medio, alto y crítico), con la misma evaluación que usa la matriz. También muestra cuántos no tienen evaluación, cuántos altos o críticos no tienen control y cuántos ya tienen evaluación residual.
+- Muestra el avance del plan de trabajo: el porcentaje de tareas completadas, sin contar las canceladas, y cuántas están pendientes, en progreso y vencidas.
+- Muestra los eventos del año en curso por tipo y cuántos siguen abiertos o en investigación. Los descartados no cuentan.
+- Muestra cuántas políticas y procedimientos están vigentes y cuántos están en borrador.
+- Cada indicador lleva a su detalle: la matriz, el plan, las estadísticas de eventos o los documentos.
+- Las cifras se calculan al abrir el panel con los datos de los demás módulos, y no muestran datos personales.
+- Lo ven el Administrador de empresa y el Responsable SST.
+- No repite el inicio: el inicio dice qué hay por atender, y el panel dice cómo va la empresa.
 
-**Módulo:** M12 · **Entrega:** Fuera de alcance · **Dónde:** Web · **Prioridad:** Must · **Depende de:** HU-039, HU-043 · **Reglas:** RN-19
+**Módulo:** M12 · **Entrega:** E2 · **Dónde:** Web · **Prioridad:** Should · **Depende de:** HU-038, HU-039, HU-043, HU-052, HU-074 · **Reglas:** RN-16, RN-19, RN-28, RN-52
 
 ### HU-088 | Ver el estado de equipos y EPP
 
@@ -1299,16 +1313,19 @@ Las notificaciones son internas de Norvia y por correo (D28). Las historias HU-0
 
 ### HU-089 | Ver las obligaciones del mes
 
-> **Fuera de alcance (recorte del 13-11-2026).** Se conserva para no reutilizar su código; no se construye.
+> **De vuelta en el alcance (28-11-2026),** como extra del MVP, con los criterios adaptados a lo que sí se construye. Es Should para que sea lo primero en recortarse si falta tiempo.
 
-**Como** Responsable SST, **quiero** ver mis obligaciones del mes, **para** que no se me pasen.
+**Como** Responsable SST, **quiero** ver lo que vence en el mes, **para** que no se me pase.
 
 **Criterios de aceptación:**
 
-- Muestra la reunión mensual, los mantenimientos programados y los informes próximos.
-- En noviembre destaca el informe anual.
+- En el panel veo las tareas del plan que vencen en el mes en curso, ordenadas por fecha, con su responsable y su estado. Las completadas y las canceladas no aparecen.
+- Puedo ver el mes siguiente y volver al anterior.
+- Si la empresa está obligada a tener comisión (HU-028), se recuerda que esta debe reunirse al menos una vez al mes. Norvia no registra las reuniones.
+- En noviembre se destaca que el informe anual de la comisión se presenta a la Secretaría de Trabajo en la última quincena del mes, con copia al IHSS. Norvia no genera ese informe.
+- Lo ven el Administrador de empresa y el Responsable SST.
 
-**Módulo:** M12 · **Entrega:** Fuera de alcance · **Dónde:** Web · **Prioridad:** Should · **Depende de:** HU-087, HU-055 · **Reglas:** arts. 24, 25.f, 25.o
+**Módulo:** M12 · **Entrega:** E2 · **Dónde:** Web · **Prioridad:** Should · **Depende de:** HU-087, HU-028 · **Reglas:** arts. 24, 25.o, RN-32
 
 ### HU-090 | Ver la documentación lista
 
@@ -1700,7 +1717,7 @@ Total: 120 historias. En alcance: 82 (68 Must y 14 Should). Por entrega: Diseño
 | HU-025 | Conectar el calendario de la empresa | M1 | Fuera de alcance | Web | Must |
 | HU-026 | Completar el perfil | M2 | E1 | Web | Must |
 | HU-027 | Registrar áreas | M2 | Fuera de alcance | Web | Must |
-| HU-028 | Calcular la composición de la comisión | M2 | Fuera de alcance | Web | Must |
+| HU-028 | Calcular la composición de la comisión | M2 | E2 | Web | Should |
 | HU-029 | Elegir categorías de riesgo | M3 | E1 | Web | Must |
 | HU-030 | Crear y editar una encuesta | M3 | E1 | Web | Must |
 | HU-031 | Responder una encuesta | M3 | E1 | Web | Must |
@@ -1748,7 +1765,7 @@ Total: 120 historias. En alcance: 82 (68 Must y 14 Should). Por entrega: Diseño
 | HU-073 | Crear una versión nueva | M9 | E2 | Web | Should |
 | HU-074 | Consultar los documentos vigentes | M9 | E2 | Web | Should |
 | HU-075 | Generar la matriz de riesgos en PDF | M10 | E1 | Web | Must |
-| HU-076 | Generar las políticas en PDF | M10 | Fuera de alcance | Web | Must |
+| HU-076 | Generar las políticas en PDF | M10 | E2 | Web | Should |
 | HU-077 | Generar el informe semestral | M10 | Fuera de alcance | Web | Must |
 | HU-078 | Generar el informe anual | M10 | Fuera de alcance | Web | Must |
 | HU-079 | Descargar un acta en PDF | M10 | Fuera de alcance | Web | Must |
@@ -1759,9 +1776,9 @@ Total: 120 historias. En alcance: 82 (68 Must y 14 Should). Por entrega: Diseño
 | HU-084 | Llevar informes y vencimientos al calendario | M11 | Fuera de alcance | Web | Should |
 | HU-085 | Convocar tras un accidente grave | M11 | Fuera de alcance | Web | Must |
 | HU-086 | Mantener el calendario actualizado | M11 | Fuera de alcance | Web | Must |
-| HU-087 | Ver el avance general | M12 | Fuera de alcance | Web | Must |
+| HU-087 | Ver el avance general | M12 | E2 | Web | Should |
 | HU-088 | Ver el estado de equipos y EPP | M12 | Fuera de alcance | Web | Should |
-| HU-089 | Ver las obligaciones del mes | M12 | Fuera de alcance | Web | Should |
+| HU-089 | Ver las obligaciones del mes | M12 | E2 | Web | Should |
 | HU-090 | Ver la documentación lista | M12 | Fuera de alcance | Web | Should |
 | HU-091 | Crear la solución con Clean Architecture | Técnico | E1 | No aplica | Must |
 | HU-092 | Configurar EF Core Code-First | Técnico | E1 | No aplica | Must |
@@ -1932,6 +1949,18 @@ Para reconocer con rapidez a qué historia pertenece cada sub-issue, usa el tít
     - Comprueba que estén presentes los datos requeridos y que el RTN no pertenezca ya a otra empresa; si no se cumple, informa el campo o la regla que impide guardar.
     - Guarda o actualiza el perfil únicamente para la empresa a la que la persona está autorizada.
     - Devuelve el perfil con los datos efectivamente guardados para que la web los muestre al volver a abrirlo.
+
+### HU-028 | Calcular la composición de la comisión
+
+- **Título:** `HU-028 Front — Mostrar la composición de la comisión en el perfil`
+  - **Criterios de aceptación:**
+    - El perfil muestra si la empresa está obligada a tener comisión y, si lo está, cuántos representantes y suplentes corresponden a cada parte.
+    - Si falta el número de trabajadores permanentes, pide completarlo en lugar de mostrar un resultado.
+    - Al guardar un número de trabajadores distinto, recuerda que el cambio debe comunicarse a la Secretaría de Trabajo.
+- **Título:** `HU-028 Back — Calcular la composición según el número de trabajadores`
+  - **Criterios de aceptación:**
+    - El perfil devuelve el cálculo con la tabla del reglamento: menos de 10 trabajadores, sin obligación; de 10 a 49, 1 por parte; de 50 a 99, 2; de 100 a 499, 3; de 500 a 999, 4; 1000 o más, 5.
+    - El resultado no se guarda: se recalcula cada vez con el dato vigente del perfil.
 
 ### HU-029 | Elegir categorías de riesgo
 
@@ -2151,6 +2180,39 @@ Para reconocer con rapidez a qué historia pertenece cada sub-issue, usa el tít
     - incluye datos de la empresa, riesgos confirmados, peligro, actividad, evaluación inicial y residual, y controles
     - genera el PDF al solicitarlo e incluye la fecha de generación
     - no guarda el archivo generado y permite abrirlo o descargarlo solo con autorización.
+
+### HU-076 | Generar las políticas en PDF
+
+- **Título:** `HU-076 Front — Imprimir las políticas vigentes en un solo documento`
+  - **Criterios de aceptación:**
+    - Arma un solo documento con una portada (datos de la empresa, fecha de generación y lista de documentos) y cada documento vigente en una página nueva, con su versión, su fecha de aprobación y quién la aprobó.
+    - Se imprime o se guarda en PDF desde el navegador, y avisa si no hay documentos vigentes.
+- **Título:** `HU-076 Back — Entregar juntas las versiones vigentes`
+  - **Criterios de aceptación:**
+    - Entrega en una sola respuesta los datos de la empresa y el contenido de todas las versiones vigentes, sin borradores ni versiones reemplazadas.
+    - Solo responde al Administrador de empresa y al Responsable SST de esa empresa, y no guarda ningún archivo.
+
+### HU-087 | Ver el avance general
+
+- **Título:** `HU-087 Front — Mostrar el panel de avance`
+  - **Criterios de aceptación:**
+    - Muestra los indicadores de riesgos, plan de trabajo, eventos del año y documentos, y cada uno lleva a su detalle.
+    - Si una parte no carga, lo dice en su lugar y las demás se muestran igual.
+- **Título:** `HU-087 Back — Calcular las cifras del panel`
+  - **Criterios de aceptación:**
+    - Calcula las cifras al pedirlas, solo con los datos de la empresa de quien consulta, y sin datos personales.
+    - Los riesgos se cuentan con la misma evaluación que usa la matriz, las tareas canceladas no cuentan en el avance y los eventos descartados no cuentan.
+
+### HU-089 | Ver las obligaciones del mes
+
+- **Título:** `HU-089 Front — Mostrar lo que vence en el mes`
+  - **Criterios de aceptación:**
+    - En el panel muestra las tareas que vencen en el mes elegido, ordenadas por fecha, y permite pasar al mes siguiente y volver al anterior.
+    - Muestra el recordatorio de la reunión mensual cuando la empresa está obligada a tener comisión y, en noviembre, el del informe anual.
+- **Título:** `HU-089 Back — Entregar las tareas que vencen en un mes`
+  - **Criterios de aceptación:**
+    - Devuelve las tareas pendientes o en progreso cuya fecha límite cae en el mes pedido, con su responsable y su estado.
+    - Indica si la empresa está obligada a tener comisión, según el cálculo de HU-028.
 
 ### Aclaración sobre HU-020 y HU-115
 

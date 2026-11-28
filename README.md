@@ -7,7 +7,7 @@
 
 Antes de editar varios archivos, lee la [guía de edición de la documentación](00-guia-edicion-docs.md).
 
-**Alcance reducido (13-11-2026):** se construyen M1 a M6, M9, la matriz impresa (M10) y las notificaciones internas y por correo (M11). No hay áreas, ni integración con Google, ni app para teléfono. Las encuestas son formularios dinámicos y anónimos dentro de Norvia. El detalle está en la [bitácora](14-cambios-realizados.md).
+**Alcance reducido (13-11-2026):** se construyen M1 a M6, M9, la matriz impresa (M10) y las notificaciones internas y por correo (M11). El 28-11-2026 se sumaron como extras el panel de avance (M12, sin equipos ni EPP), las políticas vigentes impresas (M10) y el cálculo de la comisión (M2). No hay áreas, ni integración con Google, ni app para teléfono. Las encuestas son formularios dinámicos y anónimos dentro de Norvia. El detalle está en la [bitácora](14-cambios-realizados.md).
 
 ## Por dónde empezar
 

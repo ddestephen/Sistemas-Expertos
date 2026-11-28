@@ -11,7 +11,7 @@ El 13-11-2026 el equipo redujo el alcance. Norvia mantiene la numeración de sus
 | # | Módulo | En una frase | ¿Se construye? |
 |---|---|---|---|
 | M1 | Empresas y acceso | Cada empresa tiene su espacio, sus vínculos operativos y las cuentas de sus encuestados | Sí |
-| M2 | Perfil de empresa | Datos de la empresa y su rubro | Sí, sin áreas |
+| M2 | Perfil de empresa | Datos de la empresa y su rubro, y cuántos representantes exige la Comisión Mixta | Sí, sin áreas |
 | M3 | Diagnóstico de contexto | Encuesta dinámica y anónima a los trabajadores que sugiere peligros | Sí |
 | M4 | Matriz de riesgos | Identificar, evaluar y controlar riesgos, con controles sugeridos | Sí |
 | M5 | Plan de trabajo | Tareas con responsable, fecha y evidencia | Sí |
@@ -19,9 +19,9 @@ El 13-11-2026 el equipo redujo el alcance. Norvia mantiene la numeración de sus
 | M7 | Comisión y actas | Reuniones y actas firmadas de la Comisión Mixta | No |
 | M8 | Gestión del riesgo | Mantenimiento de equipos y equipo de protección personal | No |
 | M9 | Políticas y procedimientos | Documentos generados con datos de la empresa | Sí |
-| M10 | Reportes | Matriz de riesgos para imprimir o en PDF | Parcial: solo la matriz |
+| M10 | Reportes | Matriz de riesgos y políticas vigentes para imprimir o en PDF | Parcial: la matriz y las políticas vigentes |
 | M11 | Notificaciones | Avisos dentro de Norvia y por correo | Sí |
-| M12 | Panel de avance | Vista general de la empresa | No |
+| M12 | Panel de avance | Vista general de la empresa | Sí, sin equipos, EPP ni informes (desde el 28-11-2026) |
 
 ### Flujo principal acordado
 
@@ -45,7 +45,7 @@ Antes de escribir código, el equipo completa el diseño (historias HU-001 a HU-
 | Entrega | Módulos | Qué se puede demostrar al terminar |
 |---|---|---|
 | E1. Base, encuesta y riesgos | M1 a M5 y la matriz impresa (M10) | Una empresa se registra, crea las cuentas de sus encuestados, publica la encuesta, obtiene el reporte anónimo, arma e imprime su matriz de riesgos y su plan de trabajo |
-| E2. Operación y seguimiento | M6, M9 y M11 | Se registran e investigan accidentes, se publican políticas y cada persona recibe sus avisos en Norvia y por correo |
+| E2. Operación y seguimiento | M6, M9, M11 y M12, más las políticas impresas (M10) y el cálculo de la comisión (M2) | Se registran e investigan accidentes, se publican e imprimen políticas, cada persona recibe sus avisos en Norvia y por correo, y la gestión ve en un panel cómo va la empresa y lo que vence en el mes |
 
 ### Por qué un solo MVP y no varios
 
@@ -53,15 +53,15 @@ Antes de escribir código, el equipo completa el diseño (historias HU-001 a HU-
 - **Las entregas evitan terminar con todo a medias.** Cada una deja algo completo y demostrable.
 - **Definen qué recortar.** Las entregas indican qué sacrificar primero.
 
-Si falta tiempo, se recortan primero las historias Should de E2 y después las de E1.
+Si falta tiempo, se recortan primero las historias Should de E2 y después las de E1. Las que volvieron al alcance el 28-11-2026 (HU-028, HU-076, HU-087 y HU-089) son Should de E2: son lo primero que se recorta.
 
 ## Fuera de alcance
 
 - Capacitaciones.
-- Comisión Mixta y actas (M7), mantenimiento de equipos y EPP (M8) y panel de avance (M12).
+- Comisión Mixta y actas (M7): Norvia solo calcula cuántos representantes exige la ley, sin registrar la comisión. Mantenimiento de equipos y EPP (M8), y la parte del panel que depende de ellos o de los informes (HU-088 y HU-090).
 - Áreas o centros de trabajo: todo se trabaja a nivel de empresa.
 - Personas afectadas y días de incapacidad en los accidentes.
-- Informes semestral y anual, y demás reportes salvo la matriz de riesgos.
+- Informes semestral y anual, y demás reportes salvo la matriz de riesgos y las políticas vigentes.
 - Integración con Google (Forms y Calendar).
 - App nativa para teléfono.
 - Auditorías internas.

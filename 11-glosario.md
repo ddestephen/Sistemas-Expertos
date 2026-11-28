@@ -11,7 +11,7 @@
 | Acta de constitución | Documento que registra la creación de la Comisión Mixta. Fuera de alcance desde el 13-11-2026 (M7). |
 | Ausentismo | Ausencias del trabajo por accidentes o enfermedades. Norvia no lo registra desde el 13-11-2026 |
 | Categoría de riesgo | Grupo de riesgos de un rubro, como trabajo en alturas o alto voltaje |
-| Comisión Mixta | Comisión Mixta de Higiene y Seguridad: grupo con representantes del empleador y de los trabajadores que vigila la SST en la empresa. Fuera de alcance desde el 13-11-2026 (M7). |
+| Comisión Mixta | Comisión Mixta de Higiene y Seguridad: grupo con representantes del empleador y de los trabajadores que vigila la SST en la empresa. Su registro, reuniones y actas (M7) están fuera de alcance desde el 13-11-2026. Desde el 28-11-2026, Norvia solo calcula cuántos representantes exige según el número de trabajadores (HU-028). |
 | Condición insegura | Situación o elemento físico del entorno de trabajo que representa un riesgo potencial antes de causar un accidente |
 | Control | Medida para reducir un riesgo |
 | Días de incapacidad | Días que una persona no puede trabajar por un accidente o enfermedad. Norvia no los registra desde el 13-11-2026 |
@@ -36,7 +36,7 @@
 | SG-SST | Sistema de gestión de la seguridad y salud en el trabajo |
 | Siniestralidad | Cantidad de accidentes y enfermedades del trabajo en un periodo |
 | SST | Seguridad y salud en el trabajo |
-| Suplente | Integrante que reemplaza al propietario cuando este falta. Fuera de alcance desde el 13-11-2026 (M7). |
+| Suplente | Integrante que reemplaza al propietario cuando este falta. No se registra desde el 13-11-2026 (M7); el cálculo de la comisión (HU-028) solo indica cuántos corresponden. |
 
 ## Producto y gestión
 
@@ -78,6 +78,7 @@
 | Must | Prioridad: sin esto el MVP o la calificación quedan incompletos |
 | Notificación | Aviso para un operador con vínculo, visible en Norvia y enviado por correo; por ejemplo, una política nueva o una tarea asignada |
 | Participación | Registro de que un vínculo ya respondió una encuesta, sin enlazarlo con lo que respondió |
+| Panel de avance | Pantalla del Administrador de empresa y del Responsable SST con las cifras de la empresa (riesgos, plan, eventos y documentos) y lo que vence en el mes (M12). No guarda datos propios. Se distingue del **inicio**, que lista lo que cada persona tiene por atender |
 | Reporte anónimo | Resumen de las respuestas de una encuesta que no permite saber quién respondió qué; se muestra con al menos 3 respuestas |
 | Tipo de pregunta | Forma de responder una pregunta: `respuesta_breve` (texto), `seleccion_unica` (una opción) o `seleccion_multiple` (varias opciones) |
 | Multiempresa | Varias empresas usan la misma plataforma con su información aislada |

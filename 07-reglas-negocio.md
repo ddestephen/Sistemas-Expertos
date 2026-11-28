@@ -92,11 +92,11 @@ Las reglas con artículo vienen del reglamento hondureño, explicado en el [marc
 
 ## Comisión y actas
 
-**Fuera de alcance (recorte 13-11-2026).** Las reglas de esta sección se conservan solo para no reutilizar sus códigos.
+**Fuera de alcance (recorte 13-11-2026).** Las reglas de esta sección se conservan solo para no reutilizar sus códigos. La excepción es RN-32, que volvió al alcance el 28-11-2026 solo como cálculo: Norvia indica cuántos representantes exige la ley (HU-028), pero no registra la comisión.
 
 | Código | Regla |
 |---|---|
-| RN-32 | La comisión tiene igual número de representantes de cada parte, según la tabla del art. 14 |
+| RN-32 | La comisión tiene igual número de representantes de cada parte, según la tabla del art. 14. **En alcance desde el 28-11-2026 (HU-028):** con el número de trabajadores permanentes del perfil, Norvia calcula los representantes por parte, cada uno con su suplente; con menos de 10 trabajadores la empresa no está obligada a tener comisión (art. 12) |
 | RN-33 | Cada propietario tiene un suplente (art. 14) |
 | RN-34 | Un suplente solo cuenta para el quórum si su propietario está ausente (art. 14) |
 | RN-35 | El quórum es la mitad más uno de los miembros propietarios (art. 23). Esta interpretación está por confirmar |

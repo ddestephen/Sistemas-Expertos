@@ -1008,7 +1008,7 @@ Estas columnas repiten un dato a propósito, sin romper la 3FN:
 
 ## 9. Cómo se cumplen las reglas de negocio
 
-**BD** indica que la base de datos lo garantiza aunque la aplicación falle. **App** indica que lo valida la aplicación, porque involucra varias tablas o condiciones que una restricción no puede expresar. Las reglas marcadas como fuera de alcance en [reglas de negocio](07-reglas-negocio.md) (RN-17, RN-29, RN-30, RN-32 a RN-48, RN-53 a RN-56 y RN-61) no se implementan.
+**BD** indica que la base de datos lo garantiza aunque la aplicación falle. **App** indica que lo valida la aplicación, porque involucra varias tablas o condiciones que una restricción no puede expresar. Las reglas marcadas como fuera de alcance en [reglas de negocio](07-reglas-negocio.md) (RN-17, RN-29, RN-30, RN-33 a RN-48, RN-53 a RN-56 y RN-61) no se implementan. RN-32 volvió al alcance el 28-11-2026, solo como cálculo (HU-028).
 
 | Regla | Dónde | Cómo |
 |---|---|---|
@@ -1040,7 +1040,7 @@ Estas columnas repiten un dato a propósito, sin romper la 3FN:
 | RN-13, RN-14 | App | Consulta determinista sobre DetalleRespuesta y DetalleRespuestaOpcion (`IndicaExposicion`) |
 | RN-15, RN-16 | BD y App | CHECK de 1 a 5; nivel y clasificación calculados |
 | RN-18 | BD | `RiesgoEmpresa.Estado` |
-| RN-19 | App | Se señala mientras falte: la matriz cuenta y filtra los altos o críticos sin controles, y el riesgo muestra un aviso (HU-039) |
+| RN-19 | App | Se señala mientras falte: la matriz cuenta y filtra los altos o críticos sin controles, el riesgo muestra un aviso (HU-039) y el panel los cuenta (HU-087) |
 | RN-20 | BD y App | Una fila por evaluación; el historial (HU-041) las muestra todas, iniciales y residuales |
 | RN-80 | App | Escalas con su explicación en la pantalla de evaluación; el valor guardado es solo el número del 1 al 5 |
 | RN-21 | BD | CHECK `Control.Tipo` |
@@ -1051,8 +1051,9 @@ Estas columnas repiten un dato a propósito, sin romper la 3FN:
 | RN-27 | BD y App | Permiso de reporte anónimo para vínculos activos; `Accidente` sin `ReportadoPorId` y `Archivo` con `SubidoPorId` nulo si pertenece a un evento |
 | RN-28 | App y BD | Validación al cerrar (investigación y medida); estado `descartado` con `DescartadoPorId` y excluido de estadísticas |
 | RN-31 | BD | `RegistradoEn DEFAULT now()` |
+| RN-32 | App | Se calcula al consultar el perfil a partir de `Empresa.TrabajadoresPermanentes` con la tabla del art. 14; no se guarda (HU-028) |
 | RN-49, RN-50, RN-51 | BD y App | Estados y UQ parciales en VersionDocumento; la aplicación reemplaza los marcadores (los datos que faltan quedan como `[Completar: …]`), solo edita la versión en `borrador` y no la aprueba mientras quede un `[Completar: …]` |
-| RN-52 | App | La matriz en PDF se genera desde las tablas |
+| RN-52 | App | La matriz en PDF (HU-075), las políticas vigentes impresas (HU-076) y las cifras del panel (HU-087, HU-089) se calculan desde las tablas al pedirlas; no se guardan |
 | RN-68 | BD y App | CHECK de `TipoRespuesta`; validación de la respuesta según el tipo (FluentValidation y Zod) |
 | RN-69 | App | Validación al enviar |
 | RN-70 | BD y App | `Encuesta.Estado` y `EncuestaVersion.Estado` con UQ parcial; validación al responder |
@@ -1068,4 +1069,4 @@ Estas columnas repiten un dato a propósito, sin romper la 3FN:
 
 ## 10. Informe anual
 
-**Fuera de alcance (recorte 13-11-2026).** M10 se reduce a imprimir la matriz de riesgos en PDF, que se arma con RiesgoEmpresa, Peligro, EvaluacionRiesgo y Control. El informe anual, el semestral y sus tablas de origen ya no forman parte del modelo.
+**Fuera de alcance (recorte 13-11-2026).** M10 se reduce a imprimir la matriz de riesgos en PDF, que se arma con RiesgoEmpresa, Peligro, EvaluacionRiesgo y Control, y, desde el 28-11-2026, las políticas y los procedimientos vigentes (HU-076), que salen de Documento y VersionDocumento. El informe anual, el semestral y sus tablas de origen ya no forman parte del modelo.

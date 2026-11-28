@@ -177,6 +177,8 @@ Los filtros (`?rubroId=`, `?categoriaRiesgoId=`, `?peligroId=`) son opcionales. 
 
 **ActualizarPerfilEmpresaRequestDto:** `razonSocial`, `rtn`, `direccion`, `actividadEconomica`, `trabajadoresPermanentes`, `rubroId`.
 
+**HU-028 (composición de la comisión, Should, 🚧):** no tiene endpoint propio. `PerfilEmpresaResponseDto` suma el objeto `comision`, que se calcula al responder y no se guarda (RN-32). Lo devuelven el GET y el PUT del perfil, con los mismos permisos.
+
 ---
 
 ## M3 — Encuestas (Must HU-029, 030, 031, 032)
@@ -327,6 +329,18 @@ Políticas y procedimientos de la empresa (D13). El Responsable SST genera, edit
 | HU-073 | GET | `api/documentos/{id}/versiones/{versionId}` | — | `DocumentoDetalleResponseDto` | `documento.version.ver` | `admin_empresa`, `responsable_sst` | ✅ |
 | HU-074 | GET | `api/documentos/vigentes` | `?buscar=` | `DocumentoVigenteResumenResponseDto[]` | `documento.vigentes` | `admin_empresa`, `responsable_sst`, `colaborador`, `encuestado` | ✅ |
 | HU-074 | GET | `api/documentos/vigentes/{id}` | — | `DocumentoVigenteResponseDto` | `documento.vigente.ver` | los mismos | ✅ |
+| HU-076 | GET | `api/documentos/vigentes/impresion` | — | `ImpresionDocumentosVigentesResponseDto` | `documento.vigentes.impresion` | `admin_empresa`, `responsable_sst` | 🚧 |
+
+---
+
+## M12 — Panel de avance (HU-087 y HU-089, Should)
+
+Cifras de la empresa calculadas al pedirlas, sin tablas propias (RN-52). Solo lee datos de la empresa del token (RN-05), y HU-098 debe cubrir estas rutas. Detalle en el [anexo](#anexo-panel).
+
+| HU | Método | Ruta | Request | Response | Permiso | Roles | Estado |
+|---|---|---|---|---|---|---|---|
+| HU-087 | GET | `api/panel` | — | `PanelResponseDto` | `panel.ver` | `admin_empresa`, `responsable_sst` | 🚧 |
+| HU-089 | GET | `api/panel/vencimientos` | `?mes=yyyy-MM` | `VencimientosMesResponseDto` | `panel.vencimientos` | `admin_empresa`, `responsable_sst` | 🚧 |
 
 ---
 
@@ -452,7 +466,9 @@ Cada fila enlaza la sección del anexo con el cuerpo JSON. **Req** = cuerpo de e
 | HU-072 | POST | `/api/documentos/{id}/aprobacion` | — | JSON | Documentos |
 | HU-074 | GET | `/api/documentos/vigentes?buscar=` | query | array | Documentos |
 | HU-074 | GET | `/api/documentos/vigentes/{id}` | — | JSON | Documentos |
-| HU-076 | GET | `/api/documentos/{id}/pdf` | — | PDF | Documentos |
+| HU-076 | GET | `/api/documentos/vigentes/impresion` | — | JSON | Documentos |
+| HU-087 | GET | `/api/panel` | — | JSON | Panel |
+| HU-089 | GET | `/api/panel/vencimientos?mes=` | query | JSON | Panel |
 | HU-099 | GET | `/api/auditoria?buscar=&entidad=&accion=&desde=&hasta=&pagina=&tamano=` | query opcional | JSON | Auditoría |
 
 ---
@@ -975,11 +991,30 @@ El lote completo responde **400** solo si `filas` está vacío o tiene más de 5
   "trabajadoresPermanentes": 45,
   "fechaInicioOperaciones": "2015-03-01",
   "estado": "activa",
-  "perfilCompleto": true
+  "perfilCompleto": true,
+  "comision": {
+    "obligatoria": true,
+    "representantesPorParte": 1,
+    "suplentesPorParte": 1
+  }
 }
 ```
 
 `perfilCompleto`: `true` cuando `rubroId` y `trabajadoresPermanentes` están informados (RN-09).
+
+`comision` (HU-028, 🚧): se calcula con `trabajadoresPermanentes` y la tabla del art. 14 (RN-32), y no se guarda.
+
+| `trabajadoresPermanentes` | `obligatoria` | `representantesPorParte` y `suplentesPorParte` |
+|---|---|---|
+| `null` | `null` | `null` (la web pide completar el dato) |
+| 0–9 | `false` | `0` |
+| 10–49 | `true` | `1` |
+| 50–99 | `true` | `2` |
+| 100–499 | `true` | `3` |
+| 500–999 | `true` | `4` |
+| 1000 o más | `true` | `5` |
+
+El recordatorio de comunicar el cambio a la Secretaría (art. 17) lo muestra la web cuando el PUT guarda un `trabajadoresPermanentes` distinto del anterior; el servidor no lo devuelve.
 
 #### `PUT /api/empresas/perfil` — `ActualizarPerfilEmpresaRequestDto`
 
@@ -2582,9 +2617,102 @@ La versión vigente del documento, solo con lo que se publica: sin plantilla, si
 
 **Errores:** 404 `documentos.no_encontrado` (no existe, es de otra empresa o solo tiene un borrador) · 401 · 403.
 
-#### `GET /api/documentos/{id}/pdf` (HU-076)
+#### `GET /api/documentos/vigentes/impresion` (HU-076) — 🚧
 
-**Response 200:** `application/pdf`.
+Todas las versiones vigentes de la empresa en una sola respuesta, para que la web arme un solo documento con portada y lo imprima o lo guarde como PDF con `@media print` (16-arquitectura §9). No hay PDF en el servidor y no se guarda nada (RN-52). Solo versiones `vigente` (RN-51): sin borradores ni reemplazadas. El orden es primero las políticas y después los procedimientos, cada grupo por título.
+
+**Response 200** — `ImpresionDocumentosVigentesResponseDto`
+
+```json
+{
+  "empresa": { "razonSocial": "Distribuidora Norvia S. de R.L.", "rtn": "08019900123456", "direccion": "Col. Palmira, Tegucigalpa" },
+  "generadoEn": "2026-11-28T16:00:00Z",
+  "documentos": [
+    {
+      "id": "01938100-....",
+      "titulo": "Política SST 2026",
+      "tipoDocumento": "politica",
+      "numeroVersion": 2,
+      "contenido": "# Política de seguridad y salud en el trabajo\n\n…",
+      "vigenteDesde": "2026-11-25T19:40:00Z",
+      "aprobadaPorNombre": "Sara Seguridad"
+    }
+  ]
+}
+```
+
+Cada elemento de `documentos` tiene la misma forma que `DocumentoVigenteResponseDto` (HU-074). Si no hay vigentes, `documentos` es `[]` y la web lo avisa sin generar nada.
+
+**Ruta:** se declara antes que `vigentes/{id:guid}`; la restricción `guid` evita que `impresion` se tome como un id.
+
+**Errores:** 401 · 403 (`colaborador` / `encuestado`).
+
+### M12 — Panel de avance (HU-087, HU-089) — 🚧 {#anexo-panel}
+
+#### `GET /api/panel` (HU-087)
+
+Las cifras se calculan al pedirlas y no se guardan. No incluyen nombres ni datos personales.
+
+**Response 200** — `PanelResponseDto`
+
+```json
+{
+  "generadoEn": "2026-11-28T16:00:00Z",
+  "riesgos": {
+    "porNivel": { "bajo": 3, "medio": 5, "alto": 2, "critico": 1 },
+    "sinEvaluar": 2,
+    "altosSinControl": 1,
+    "conEvaluacionResidual": 4
+  },
+  "plan": {
+    "total": 18,
+    "pendientes": 6,
+    "enProgreso": 3,
+    "completadas": 9,
+    "vencidas": 2,
+    "porcentajeCompletado": 50
+  },
+  "eventos": {
+    "anio": 2026,
+    "porTipo": { "accidente": 2, "incidente": 3, "enfermedad_profesional": 0, "condicion_insegura": 4 },
+    "abiertos": 1,
+    "enInvestigacion": 1
+  },
+  "documentos": { "vigentes": 2, "enBorrador": 1 }
+}
+```
+
+| Bloque | Cómo se calcula |
+|---|---|
+| `riesgos` | Solo riesgos `confirmado`. El nivel es la última evaluación **inicial**, como en la matriz (RN-16). `altosSinControl`: alto o crítico sin ningún `Control` (RN-19). `conEvaluacionResidual`: los que tienen al menos una residual |
+| `plan` | `total` sin las `cancelada`. `vencidas`: `pendiente` o `en_progreso` con `FechaLimite` anterior a hoy en hora de Honduras, la misma regla de Mis tareas y del inicio. `porcentajeCompletado` = `completadas` / `total`, redondeado; `0` si `total` es 0 |
+| `eventos` | `FechaHoraEvento` en el año en curso (hora de Honduras), sin los `descartado` (RN-28), igual que HU-052 |
+| `documentos` | Documentos con una versión `vigente`, y documentos cuya versión más reciente está en `borrador` |
+
+**Errores:** 401 · 403 (`colaborador` / `encuestado`).
+
+#### `GET /api/panel/vencimientos?mes=2026-11` (HU-089)
+
+**Query** — `FiltroVencimientosDto`: `mes` (`yyyy-MM`, opcional; por defecto el mes en curso en hora de Honduras). El validador rechaza otro formato.
+
+**Response 200** — `VencimientosMesResponseDto`
+
+```json
+{
+  "mes": "2026-11",
+  "tareas": [
+    { "id": "01937a00-....", "titulo": "Instalar barandas en la bodega", "fechaLimite": "2026-11-30", "estado": "pendiente", "vencida": false, "responsableNombre": "Carlos Colaborador" }
+  ],
+  "comisionObligatoria": true,
+  "recordatorios": ["reunion_mensual_comision", "informe_anual"]
+}
+```
+
+- **`tareas`:** solo `pendiente` o `en_progreso` con `FechaLimite` dentro del mes, ordenadas por fecha. Usa el índice `(EmpresaId, FechaLimite)` de Tarea. `responsableNombre` es `null` si no tiene responsable.
+- **`comisionObligatoria`:** el mismo cálculo de HU-028; es `null` si falta el número de trabajadores.
+- **`recordatorios`:** textos fijos que la web muestra sin que Norvia registre nada. `reunion_mensual_comision` (art. 24) aparece si `comisionObligatoria` es `true`. `informe_anual` (art. 25.o) aparece si `mes` es noviembre.
+
+**Errores:** 400 validación (`mes`) · 401 · 403.
 
 ---
 
@@ -2646,9 +2774,10 @@ Recorte 13-11-2026 y prioridad WONT: **no se define contrato HTTP** (el front no
 
 | HU | Motivo |
 |---|---|
-| HU-025, HU-027, HU-028 | Calendario Google, áreas, comisión |
+| HU-025, HU-027 | Calendario Google, áreas |
 | HU-053–061, HU-079, HU-082–086 | Comisión, actas, calendario externo |
 | HU-062–069, HU-088 | Equipos, EPP, inventario |
+| HU-090 | Documentación por periodo: depende de los informes guardados (HU-080) |
 | HU-077–078, HU-080 | Informes fuera del MVP actual (HU-052, las estadísticas de eventos, sí está en E2 y tiene contrato) |
 | HU-105, HU-112, HU-113 | App móvil, distribución, Google Forms/Calendar |
 | HU-101–104, HU-102 | Solo frontend / infra local |
