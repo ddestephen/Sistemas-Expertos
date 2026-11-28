@@ -177,7 +177,7 @@ Los filtros (`?rubroId=`, `?categoriaRiesgoId=`, `?peligroId=`) son opcionales. 
 
 **ActualizarPerfilEmpresaRequestDto:** `razonSocial`, `rtn`, `direccion`, `actividadEconomica`, `trabajadoresPermanentes`, `rubroId`.
 
-**HU-028 (composición de la comisión, Should, 🚧):** no tiene endpoint propio. `PerfilEmpresaResponseDto` suma el objeto `comision`, que se calcula al responder y no se guarda (RN-32). Lo devuelven el GET y el PUT del perfil, con los mismos permisos.
+**HU-028 (composición de la comisión, Should, ✅):** no tiene endpoint propio. `PerfilEmpresaResponseDto` suma el objeto `comision`, que se calcula al responder y no se guarda (RN-32). Lo devuelven el GET y el PUT del perfil, con los mismos permisos.
 
 ---
 
@@ -1002,7 +1002,7 @@ El lote completo responde **400** solo si `filas` está vacío o tiene más de 5
 
 `perfilCompleto`: `true` cuando `rubroId` y `trabajadoresPermanentes` están informados (RN-09).
 
-`comision` (HU-028, 🚧): se calcula con `trabajadoresPermanentes` y la tabla del art. 14 (RN-32), y no se guarda.
+`comision` (HU-028, ✅): se calcula con `trabajadoresPermanentes` y la tabla del art. 14 (RN-32), y no se guarda.
 
 | `trabajadoresPermanentes` | `obligatoria` | `representantesPorParte` y `suplentesPorParte` |
 |---|---|---|

@@ -10,6 +10,7 @@
 
 | Fecha | Quién | En una frase | Detalle |
 |-------|--------|--------------|---------|
+| 2026-11-28 | Equipo (redactado con Claude Code) | **Composición de la comisión implementada (HU-028):** el perfil devuelve cuántos representantes y suplentes exige la Comisión Mixta por cada parte, según el número de trabajadores permanentes (RN-32), calculado sin guardarlo; la web lo muestra debajo de ese número, se actualiza mientras el admin escribe y, al guardar otro número, recuerda comunicar el cambio a la Secretaría de Trabajo (art. 17). Sin tablas, endpoints ni permisos nuevos | [Ver cambio](#cambio-2026-11-28-hu-028) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Diseño de la composición de la comisión (HU-028):** bloque de solo lectura en el perfil, debajo del campo de trabajadores, que dice si la empresa debe tener Comisión Mixta y cuántos representantes y suplentes corresponden por parte; se actualiza mientras el admin escribe, y al guardar otro número un aviso info recuerda comunicarlo a la Secretaría (art. 17); se documenta en `design-system.md` § Composición de la comisión | [Ver cambio](#cambio-2026-11-28-diseno-comision) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Diseño del panel de avance:** pantalla `/panel` debajo de Inicio en el menú (admin y Responsable SST), con cinco cards que abren con su cifra (riesgos por nivel, plan, lo que vence en el mes con los recordatorios del reglamento, eventos del año y documentos), sin fila de indicadores aparte y con el color de riesgo solo en el cuadrado del nombre; se documenta en `design-system.md` § Panel de avance | [Ver cambio](#cambio-2026-11-28-diseno-panel) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Extras del MVP:** vuelven al alcance, como Should de E2 y con criterios adaptados, el panel de avance (HU-087 y HU-089, sin equipos, EPP ni informes), las políticas vigentes en un solo documento para imprimir (HU-076) y el cálculo de cuántos representantes exige la Comisión Mixta (HU-028, RN-32). Sin tablas nuevas | [Ver cambio](#cambio-2026-11-28-extras-mvp) |
@@ -83,6 +84,64 @@
 | 2026-11-09 | Jonathan | Acceso por **vínculo** por empresa (sin login global); modelo **Persona**; producto **Norvia** | [Ver cambio](#cambio-2026-11-09) |
 
 *(Cada fila nueva se agrega **arriba** de esta tabla.)*
+
+---
+
+## Cambio `2026-11-28-hu-028` {#cambio-2026-11-28-hu-028}
+
+| | |
+|---|---|
+| **Quién documentó** | Equipo (redactado con Claude Code) |
+| **Fecha** | 28 de noviembre de 2026 |
+| **Alcance** | `18-contratos-api-mvp.md` (HU-028 pasa a ✅ en § M2 y en el objeto `comision` del perfil). En el código: el cálculo en el servidor, el objeto `comision` en la respuesta del perfil, pruebas, y el bloque y el aviso en la pantalla del perfil. No cambian el modelo de datos, las reglas, los permisos ni las historias, y no hay migración |
+
+### El problema (por qué hubo que cambiar)
+
+1. **HU-028 volvió al alcance el mismo día (extras del MVP) y ya tenía diseño,** pero el perfil no decía si la empresa debe tener Comisión Mixta ni cuántos representantes le corresponden (RN-32, arts. 12 y 14).
+2. **El reglamento pide avisar a la Secretaría de Trabajo cuando cambia el número de trabajadores (art. 17),** y nada se lo recordaba a quien lo cambia.
+
+### Qué se decidió y por qué
+
+| Decisión | Qué significa | Por qué ayuda |
+|----------|---------------|---------------|
+| **Se calcula al responder, sin guardarlo** | La consulta y la actualización del perfil devuelven `comision` (`obligatoria`, `representantesPorParte`, `suplentesPorParte`), calculada con el número de trabajadores permanentes vigente | No hay un dato que pueda quedar desactualizado; sin tablas, endpoints ni permisos nuevos |
+| **Una sola tabla de tramos en el servidor** | Menos de 10: no obligada (0); 10 a 49: 1; 50 a 99: 2; 100 a 499: 3; 500 a 999: 4; 1000 o más: 5. Sin el número, todo queda vacío | Es la tabla del art. 14 tal cual; cada representante lleva su suplente, así los dos conteos son iguales |
+| **La web repite la tabla solo para el cálculo en vivo** | Mientras el admin escribe, el bloque usa el número escrito si es válido; si no, lo guardado. Al guardar, muestra lo que devuelve el servidor | El resultado nunca contradice el campo, y el servidor sigue siendo el que manda (`16` §9, punto 7) |
+| **Recordatorio solo ante un cambio real** | El aviso info del art. 17 aparece al guardar un número distinto del anterior, con la frase del cambio de tramo si lo hay; no aparece al registrar el número por primera vez | El primer registro no es un cambio para la Secretaría |
+| **Cifras apiladas hasta 640 px** | El design system las apila por debajo de 480 px, pero el tema no tiene ese punto de quiebre y no se permiten valores sueltos; se usa el de 640 px | Respeta la regla de no usar valores fuera de las escalas. **Pendiente del equipo:** si se quiere exactamente 480 px, hay que definir ese punto de quiebre en `design-system.md` y en el tema |
+
+### Cómo quedó (resumen)
+
+- **API:** `GET` y la actualización de `api/empresas/perfil` devuelven `comision` con la forma y la tabla de [18](18-contratos-api-mvp.md) § M2. Los permisos son los del perfil: el admin y el Responsable SST la ven; el colaborador no.
+- **Web:**
+  - **Admin:** en la card "Actividad", justo debajo de "Trabajadores permanentes", el bloque "Comisión Mixta de Higiene y Seguridad" con sus casos: obligada (representantes y suplentes por el empleador y por los trabajadores, con el tramo y el art. 14), no obligada (art. 12) o sin el dato (pide completarlo). Mientras el número escrito no se guarda, suma "Se guarda al guardar los cambios del perfil.".
+  - **Al guardar otro número:** debajo del aviso de éxito, el aviso info "Comunica el cambio a la Secretaría de Trabajo." y, si cambió el tramo, cómo queda la comisión. Los dos se quitan al volver a editar.
+  - **Responsable SST:** el mismo bloque en la vista de solo lectura, debajo del número de trabajadores; sin el dato, pide que lo complete quien administra la empresa.
+
+### Trabajo hecho
+
+- **Pruebas nuevas en el backend:**
+  - el cálculo en los bordes de cada tramo (0, 9, 10, 49, 50, 99, 100, 499, 500, 999, 1000 y un número muy grande) y sin el número;
+  - la consulta de una empresa sin el número devuelve la comisión vacía;
+  - al actualizar a 50 trabajadores devuelve 2 representantes por parte, y al bajar a 9 el Responsable SST ve que ya no está obligada.
+
+  Pasan las 311 pruebas del backend.
+- **La web compila y pasa el lint.** La web no tiene pruebas automáticas, y la pantalla no se probó todavía en el navegador contra la API.
+
+| HU | Antes | Ahora |
+|---|---|---|
+| HU-028 | Diseñada (design-system.md § Composición de la comisión) y sin construir; el contrato la marcaba 🚧 | El perfil muestra la composición de la comisión calculada por el servidor, en vivo mientras el admin escribe, y recuerda el aviso del art. 17 al guardar otro número; ✅ en el contrato |
+
+### Mapa rápido (archivos oficiales)
+
+| Tema | Archivo |
+|------|---------|
+| Historia | [10-historias-usuario.md](10-historias-usuario.md#hu-028--calcular-la-composición-de-la-comisión) |
+| Regla | [07-reglas-negocio.md](07-reglas-negocio.md) RN-32 |
+| Contrato y tabla de tramos | [18-contratos-api-mvp.md](18-contratos-api-mvp.md) § M2 |
+| Diseño del bloque y del aviso | [design-system.md](design-system.md) § Composición de la comisión (perfil, HU-028) |
+| Espejo de la tabla en la web | [16-arquitectura-backend-frontend.md](16-arquitectura-backend-frontend.md) §9, punto 7 |
+| Diseño previo | [Cambio 2026-11-28-diseno-comision](#cambio-2026-11-28-diseno-comision) |
 
 ---
 
