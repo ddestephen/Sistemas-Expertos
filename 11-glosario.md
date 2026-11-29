@@ -82,6 +82,9 @@
 | Reporte anónimo | Resumen de las respuestas de una encuesta que no permite saber quién respondió qué; se muestra con al menos 3 respuestas |
 | Tipo de pregunta | Forma de responder una pregunta: `respuesta_breve` (texto), `seleccion_unica` (una opción) o `seleccion_multiple` (varias opciones) |
 | Multiempresa | Varias empresas usan la misma plataforma con su información aislada |
+| Color de marca | El único color que elige una empresa para que Norvia se vea como suya (HU-121, D31). Cambia botones, enlaces, menú y selección; nunca los avisos, el riesgo, los textos ni los fondos. Solo se guarda el color: sus tonos se calculan |
+| Logo de la empresa | Imagen que la empresa sube para fondo claro y, si quiere, para fondo oscuro; la ven todas las personas con vínculo activo (HU-121, RN-97) |
+| Tema de Norvia | Apariencia por defecto, con el violeta de Norvia: la ven las empresas sin color de marca, el inicio de sesión y los correos |
 | MVP | Producto mínimo viable: versión más pequeña que ya resuelve el problema |
 | Pitch | Presentación breve de una idea de negocio |
 | Razón social | Nombre legal de la empresa |
@@ -120,6 +123,7 @@
 | Marcador | Texto entre llaves dobles, como `{{RazonSocial}}`, que se reemplaza por un dato de la empresa al generar un documento (D13) |
 | Middleware | Componente que procesa todas las peticiones del backend |
 | Outbox | Bandeja de salida: tabla donde quedan los correos pendientes para enviarlos y reintentarlos |
+| OKLCH | Forma de describir un color por luminosidad (L), intensidad (C) y tono (H) que coincide con cómo se percibe; con ella se calculan los tonos del color de marca (design system) |
 | Llave compuesta | Llave formada por dos o más columnas |
 | PDF | Formato de documento para descargar e imprimir |
 | PK | Llave primaria: columna que identifica cada fila |

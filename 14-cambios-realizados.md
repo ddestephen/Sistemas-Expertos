@@ -10,6 +10,7 @@
 
 | Fecha | Quién | En una frase | Detalle |
 |-------|--------|--------------|---------|
+| 2026-11-29 | Equipo (redactado con Claude Code) | **Color y logo de la empresa (HU-121, D31, RN-97 y RN-98):** historia nueva de M2, Should de E2, para que el Administrador de empresa elija un solo color de marca y suba su logo claro y oscuro; se guarda solo el color (la escala se calcula, por 3FN), el logo usa el modelo de archivos con la tabla nueva `ArchivoEmpresa`, y `12` y `15` se ponen al día con ese modelo (`TipoArchivo`, `Archivo` y sus enlaces): **49 tablas** | [Ver cambio](#cambio-2026-11-29-hu-121) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Lo que vence en el mes implementado (HU-089):** en el panel de avance, el Administrador de empresa y el Responsable SST ven las tareas pendientes o en progreso que vencen en el mes, ordenadas por fecha, con su responsable, su estado y si ya están vencidas, y pueden pasar al mes anterior o al siguiente. Si la empresa está obligada a tener comisión (el mismo cálculo de HU-028), se recuerda que debe reunirse cada mes (art. 24), y en noviembre, que el informe anual se presenta a la Secretaría con copia al IHSS (art. 25.o). Norvia no registra las reuniones ni genera el informe. Un permiso nuevo, sin tablas nuevas, y el índice de tareas por fecha límite que ya definía el modelo | [Ver cambio](#cambio-2026-11-28-hu-089) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Panel de avance implementado (HU-087):** el Administrador de empresa y el Responsable SST ven en una pantalla nueva, debajo de Inicio en el menú, cómo va la gestión de la empresa: los riesgos confirmados por nivel (con la misma evaluación que la matriz), los altos o críticos sin control, los sin evaluar y los que tienen evaluación residual; el avance del plan sin las canceladas, con las vencidas según la misma regla de Mis tareas; los eventos del año por tipo, sin los descartados, con los abiertos y en investigación; y las políticas y procedimientos vigentes y en borrador. Las cifras se calculan al abrir el panel y no muestran datos personales (RN-52). "Vence este mes" queda para HU-089. Un permiso nuevo, sin tablas nuevas | [Ver cambio](#cambio-2026-11-28-hu-087) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Políticas vigentes impresas juntas (HU-076):** el Administrador de empresa y el Responsable SST imprimen o guardan en PDF, en un solo documento, todas las políticas y los procedimientos vigentes: una portada con los datos de la empresa, la fecha de generación y la lista de documentos, y cada documento en una página nueva con su versión, su fecha de aprobación y quién la aprobó. No incluye borradores ni versiones reemplazadas, avisa si no hay documentos vigentes y Norvia no guarda el archivo (RN-51, RN-52). Un permiso nuevo, sin tablas nuevas | [Ver cambio](#cambio-2026-11-28-hu-076) |
@@ -89,6 +90,94 @@
 | 2026-11-09 | Jonathan | Acceso por **vínculo** por empresa (sin login global); modelo **Persona**; producto **Norvia** | [Ver cambio](#cambio-2026-11-09) |
 
 *(Cada fila nueva se agrega **arriba** de esta tabla.)*
+
+---
+
+## Cambio `2026-11-29-hu-121` {#cambio-2026-11-29-hu-121}
+
+| | |
+|---|---|
+| **Quién documentó** | Equipo (redactado con Claude Code) |
+| **Fecha** | 29 de noviembre de 2026 |
+| **Alcance** | Historia nueva HU-121 (color y logo de la empresa), decisión D31, reglas RN-97 y RN-98, el modelo de datos (`12` y `15`) puesto al día con el modelo de archivos de D14, contratos en `18` y el almacenamiento de la personalización en el design system. Solo documentación; el código no cambia |
+
+### El problema (por qué hubo que cambiar)
+
+1. **La personalización por empresa estaba solo en el design system.** `design-system.md` definía cómo se genera la escala de un color de empresa y qué se puede personalizar (un color y el logo), pero ninguna historia, decisión ni regla la recogía, y la base no tenía dónde guardar el color ni el logo. Estaba marcada como "entregable posterior".
+2. **El design system pedía guardar 11 tonos calculados por empresa** (más los 3 colores del botón). Todos se deducen del color base, así que guardarlos contradecía "Datos que no se guardan" de `08` y la 3FN.
+3. **`12` no reflejaba el modelo de archivos del 28-11-2026.** D14, `09` y las reglas RN-88 a RN-96 ya describían el catálogo `TipoArchivo`, la tabla `Archivo` con tipo, hash y `Activo`, y cuatro tablas de enlace (`ArchivoTarea`, `ArchivoAccidente`, `ArchivoDocumento`, `ArchivoVinculo`). Pero el diccionario de `12` seguía mostrando el `Archivo` anterior, con `TareaId` y `AccidenteId`, y sin catálogo ni enlaces. `15`, que sale de ese diccionario, tenía el mismo desfase, y los dos decían 43 tablas.
+
+### Qué se decidió y por qué
+
+| Decisión | Qué significa | Por qué ayuda |
+|----------|---------------|---------------|
+| HU-121 en M2, E2, Should | El Administrador de empresa elige el color y sube los logos en una sola historia; depende de HU-026, HU-099 (auditoría) y HU-100 (archivos) | El color y el logo son una sola necesidad y una sola pantalla. Al ser Should de E2, es de lo primero que se recorta si falta tiempo |
+| El logo va en la misma historia | Las tareas Front y Back separan el trabajo, y el almacenamiento de archivos (HU-100) es de E1 | No rompe el orden de entregas y el logo reutiliza lo que ya existe |
+| Guardar solo el color (D31) | `Empresa.ColorMarca` (`#RRGGBB`, nulo = tema de Norvia). La web calcula la escala al cargar, con el mismo cálculo de la vista previa | Evita datos derivados (3FN). El servidor solo valida el formato, porque ningún color se rechaza: se ajusta o se advierte (RN-98) |
+| Logos como archivos de D14 | Dos tipos nuevos en `TipoArchivo` (`logo_claro`, `logo_oscuro`; recurso `empresa`; PNG, JPEG o WebP hasta 1 MB; sin SVG; uno activo por tipo) y la tabla de enlace `ArchivoEmpresa` | Reutiliza la validación, la URL prefirmada y el aislamiento ya definidos. SVG queda fuera porque puede llevar código |
+| Quién cambia y quién ve (RN-97) | Solo el `admin_empresa` cambia el color y los logos; los ven los cuatro roles de empresa | El logo y el color son de toda la empresa, pero solo la administración los decide |
+| Volver al tema de Norvia | Deja el color vacío y desactiva los logos, sin borrarlos | Respeta la regla de no borrar registros |
+| Endpoints aparte del perfil | `GET`, `PUT .../color`, `POST .../logos` y `POST .../restablecimiento` bajo `api/empresas/marca` | El perfil solo lo leen el admin y el Responsable SST; la marca la leen todos |
+
+### Cómo quedó (resumen)
+
+- **`08`:** D31 nueva; D14 menciona `ArchivoEmpresa`; "Datos que no se guardan" suma la escala de color.
+- **`07`:** sección nueva "Personalización por empresa" con RN-97 y RN-98.
+- **`09`:** Empresa con su color de marca, recurso `empresa` en `TipoArchivo` y la entidad `ArchivoEmpresa`.
+- **`12`:**
+  - pasa a **49 tablas** y aplica D1 a D31;
+  - `TipoArchivo` en las tablas globales, con sus 7 tipos iniciales;
+  - `Empresa.ColorMarca`;
+  - `Archivo` reescrita según D14;
+  - tabla de las cinco tablas de enlace;
+  - diagrama nuevo §3.5 (y se quitan las relaciones antiguas de §3.3);
+  - relación, índice, excepción de 1FN (`TiposContenido` es un arreglo), 2FN y 3FN;
+  - RN-97 y RN-98 en §9.
+- **`15`:** el mismo modelo en los diagramas:
+  - sección conceptual nueva 1.5; la maestra pasa a 1.6;
+  - el catálogo físico suma `TipoArchivo` y pasa a 8 tablas;
+  - el dominio 4 suma las cinco tablas de enlace y pasa a 12;
+  - la maestra física pasa a 49 tablas;
+  - `Empresa` muestra `ColorMarca`.
+- **`10`:**
+  - HU-121 con su línea de datos y sus tareas Front y Back;
+  - la fila en la tabla de rangos;
+  - el resumen regenerado: 121 historias; en alcance 87 (68 Must y 19 Should); Diseño 16, E1 46, E2 25 y Fuera de alcance 34. El conteo anterior (82 en alcance, E2 20) no se había actualizado con las cuatro historias que volvieron el 28-11-2026.
+- **`18`:** tabla y anexo de HU-121 (🚧) y sus filas en el índice maestro.
+- **`design-system.md`:**
+  - el alcance pasa a HU-121 (E2);
+  - "Almacenamiento y aplicación" dice que se guarda solo el color y que la web genera la escala al cargar;
+  - pendientes actualizados.
+  - La nota de la demostración en `design-system/index.html` cita HU-121.
+- **Otros:**
+  - `16` §9 (la web genera la escala; el servidor no la calcula ni la guarda);
+  - `03` (E2 y orden de recorte);
+  - `04` (M2);
+  - `README` y `00` (D1–D31);
+  - `11` (color de marca, logo de la empresa, tema de Norvia y OKLCH).
+
+### Trabajo hecho
+
+- Documentación siguiendo la cadena de verdad (`08` → `07` → `09` → `12` → `10` → `14` → `11`), más `15`, `18`, `16`, `03`, `04`, el design system, `README` y `00`.
+- Se verificó que `12` §4 y la maestra física de `15` tengan las mismas 49 tablas, y que el resumen de `10` coincida con la línea de datos de cada historia.
+- El código no cambia en este paso: falta `ColorMarca` en `Empresa`, los dos tipos de logo en el contenido inicial, el valor `empresa` en el recurso de archivo, la tabla `ArchivoEmpresa`, los permisos del catálogo y la pantalla.
+
+| HU | Antes | Ahora |
+|---|---|---|
+| HU-121 | No existía; la personalización estaba solo en el design system, como entregable posterior | Historia de M2, E2, Should, con criterios, tareas Front y Back, contratos y su lugar en el modelo |
+| HU-100 | `12` y `15` mostraban el `Archivo` anterior a D14 | `12` y `15` describen `TipoArchivo`, `Archivo` y las tablas de enlace como D14, más `ArchivoEmpresa` |
+
+### Mapa rápido (archivos oficiales)
+
+| Tema | Archivo |
+|------|---------|
+| Decisión | [08-decisiones-bd.md](08-decisiones-bd.md) D31 y D14 |
+| Reglas | [07-reglas-negocio.md](07-reglas-negocio.md) RN-97 y RN-98 |
+| Historia y sub-issues | [10-historias-usuario.md](10-historias-usuario.md#hu-121--personalizar-el-color-y-el-logo-de-la-empresa) |
+| Tablas | [12-modelo-datos.md](12-modelo-datos.md) §4.1 TipoArchivo, §4.2 Empresa, §4.3 Archivo y tablas de enlace |
+| Diagramas | [15-diagramas-drawio.md](15-diagramas-drawio.md) §1.5, §2.2, §2.4 y §2.5 |
+| Contrato | [18-contratos-api-mvp.md](18-contratos-api-mvp.md#anexo-hu-121) |
+| Escala y almacenamiento | [design-system.md](design-system.md) § Personalización por empresa |
 
 ---
 

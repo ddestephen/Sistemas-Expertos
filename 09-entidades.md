@@ -16,7 +16,7 @@ El curso exige `EmpresaId` en las tablas transaccionales principales. Aquí se i
 
 | Tipo | Entidad | Qué guarda | Módulo |
 |---|---|---|---|
-| Raíz | Empresa | Cada empresa cliente: razón social, RTN, dirección, actividad, rubro, trabajadores y estado del tenant | M1, M2 |
+| Raíz | Empresa | Cada empresa cliente: razón social, RTN, dirección, actividad, rubro, trabajadores, estado del tenant y su color de marca (D31) | M1, M2 |
 | Global | Persona | Identidad humana (nombres y documento), sin correo ni contraseña | M1 |
 | Global | Usuario | Registro de persona en la plataforma: `Activo` (sin credenciales; login vía **Acceso**) | M1 |
 | Global | Acceso | Correo (único) y contraseña (opcional si la cuenta usa un proveedor) compartidos por vínculos y/o staff que usen ese correo | M1 |
@@ -36,7 +36,7 @@ El curso exige `EmpresaId` en las tablas transaccionales principales. Aquí se i
 | Global | Peligro | Catálogo de peligros | M3, M4 |
 | Global | PlantillaTarea | Tareas modelo | M4, M5 |
 | Global | PlantillaDocumento | Políticas y procedimientos modelo | M9 |
-| Global | TipoArchivo | Tipos de archivo permitidos: formatos MIME, tamaño máximo, máximo por recurso y recurso al que aplican (`tarea`, `accidente`, `documento`, `vinculo`) | M5, M6, M9, M2 |
+| Global | TipoArchivo | Tipos de archivo permitidos: formatos MIME, tamaño máximo, máximo por recurso y recurso al que aplican (`tarea`, `accidente`, `documento`, `vinculo`, `empresa`) | M5, M6, M9, M2 |
 | Con `EmpresaId` | VinculoEmpresa | Persona en la empresa: rol, `AccesoId` y estado del vínculo (credenciales en **Acceso**) | M1 |
 | Con `EmpresaId` | HistorialEstadoVinculo | Cambios de estado del vínculo con motivo | M1 |
 | Con `EmpresaId` | HistorialEstadoEmpresa | Cambios de estado del tenant (p. ej. mora) | M1 |
@@ -59,6 +59,7 @@ El curso exige `EmpresaId` en las tablas transaccionales principales. Aquí se i
 | Con `EmpresaId` | ArchivoAccidente | Enlace entre un archivo y un accidente/evento | M6 |
 | Con `EmpresaId` | ArchivoDocumento | Enlace entre un archivo y un documento | M9 |
 | Con `EmpresaId` | ArchivoVinculo | Enlace entre un archivo y un vínculo de empresa (fotografía o documento de identidad) | M2 |
+| Con `EmpresaId` | ArchivoEmpresa | Enlace entre un archivo y la propia empresa: su logo para fondo claro y para fondo oscuro (D31) | M2 |
 | Con `EmpresaId` | Accidente | Reportes anónimos de accidentes, incidentes, enfermedades profesionales y condiciones inseguras | M6 |
 | Con `EmpresaId` | InvestigacionAccidente | Causas y conclusiones | M6 |
 | Con `EmpresaId` | Documento | Políticas y procedimientos de la empresa | M9 |

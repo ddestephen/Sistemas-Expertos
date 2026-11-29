@@ -45,7 +45,7 @@ Antes de escribir código, el equipo completa el diseño (historias HU-001 a HU-
 | Entrega | Módulos | Qué se puede demostrar al terminar |
 |---|---|---|
 | E1. Base, encuesta y riesgos | M1 a M5 y la matriz impresa (M10) | Una empresa se registra, crea las cuentas de sus encuestados, publica la encuesta, obtiene el reporte anónimo, arma e imprime su matriz de riesgos y su plan de trabajo |
-| E2. Operación y seguimiento | M6, M9, M11 y M12, más las políticas impresas (M10) y el cálculo de la comisión (M2) | Se registran e investigan accidentes, se publican e imprimen políticas, cada persona recibe sus avisos en Norvia y por correo, y la gestión ve en un panel cómo va la empresa y lo que vence en el mes |
+| E2. Operación y seguimiento | M6, M9, M11 y M12, más las políticas impresas (M10), el cálculo de la comisión (M2) y el color y el logo de la empresa (M2) | Se registran e investigan accidentes, se publican e imprimen políticas, cada persona recibe sus avisos en Norvia y por correo, y la gestión ve en un panel cómo va la empresa y lo que vence en el mes |
 
 ### Por qué un solo MVP y no varios
 
@@ -53,7 +53,7 @@ Antes de escribir código, el equipo completa el diseño (historias HU-001 a HU-
 - **Las entregas evitan terminar con todo a medias.** Cada una deja algo completo y demostrable.
 - **Definen qué recortar.** Las entregas indican qué sacrificar primero.
 
-Si falta tiempo, se recortan primero las historias Should de E2 y después las de E1. Las que volvieron al alcance el 28-11-2026 (HU-028, HU-076, HU-087 y HU-089) son Should de E2: son lo primero que se recorta.
+Si falta tiempo, se recortan primero las historias Should de E2 y después las de E1. Las que volvieron al alcance el 28-11-2026 (HU-028, HU-076, HU-087 y HU-089) y la que se agregó el 29-11-2026 (HU-121, color y logo de la empresa) son Should de E2: son lo primero que se recorta.
 
 ## Fuera de alcance
 

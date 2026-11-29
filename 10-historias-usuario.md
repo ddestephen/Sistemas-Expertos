@@ -14,6 +14,7 @@ Una historia de usuario (HU) dice quién necesita algo, qué necesita y para qu�
 | `HU-017` a `HU-090` | Funciones de cada [módulo](04-modulos.md) (M1 a M12) |
 | `HU-091` a `HU-113` | Trabajo técnico exigido por el [curso](02-requisitos-curso.md) o necesario para el producto |
 | `HU-114` a `HU-118` | Historias agregadas el 13-11-2026: política de contraseñas (HU-114), cuentas de encuestados (HU-115), notificaciones (HU-116, HU-117) y correo (HU-118) |
+| `HU-119` a `HU-121` | Historias agregadas después: registro e inicio de sesión con Microsoft (HU-119 y HU-120, 27-11-2026) y color y logo de la empresa (HU-121, 29-11-2026) |
 
 **Alcance reducido (13-11-2026):** las historias marcadas **Fuera de alcance** conservan su código, pero no se construyen. Sus módulos, M7, M8 y M12, y parte de M2, M6, M10 y M11, quedaron fuera; ver [alcance](03-alcance.md). El 28-11-2026 volvieron a E2, como Should, HU-028, HU-076, HU-087 y HU-089 (ver la [bitácora](14-cambios-realizados.md#cambio-2026-11-28-extras-mvp)).
 
@@ -439,6 +440,28 @@ Cada historia termina con estos datos:
 - Norvia no registra la comisión ni a sus integrantes.
 
 **Módulo:** M2 · **Entrega:** E2 · **Dónde:** Web · **Prioridad:** Should · **Depende de:** HU-026 · **Reglas:** arts. 12, 14, 17, RN-32
+
+### HU-121 | Personalizar el color y el logo de la empresa
+
+> **Agregada el 29-11-2026,** como Should de E2: es de lo primero que se recorta si falta tiempo.
+
+**Como** Administrador de empresa, **quiero** elegir el color y el logo de mi empresa, **para** que quienes trabajan en ella reconozcan Norvia como su herramienta.
+
+**Criterios de aceptación:**
+
+- Elijo un solo color, con un selector o escribiendo su código.
+- Antes de guardar veo una vista previa con botones, enlaces, menú y selección, en modo claro y en modo oscuro.
+- Si el color no se lee bien sobre los botones, Norvia lo ajusta y me avisa: "Ajustamos tu color para que sea legible".
+- Si el color se parece a los de avisos o de riesgo, se me advierte y la vista previa los muestra juntos. Aun así puedo guardarlo.
+- Los avisos, los colores de riesgo, los textos y los fondos no cambian con el color elegido.
+- Subo un logo para fondo claro y, si quiero, otro para fondo oscuro. Si no hay versión oscura, se usa la clara.
+- Solo se aceptan imágenes en formatos comunes y de tamaño limitado. Cualquier otro archivo se rechaza con un mensaje claro.
+- Un logo nuevo reemplaza al anterior.
+- Puedo volver en cualquier momento al tema de Norvia, y el color y los logos dejan de mostrarse.
+- Todas las personas con vínculo activo en la empresa ven el color y el logo al entrar. El inicio de sesión, los correos y las empresas sin personalización siguen con el tema de Norvia.
+- Solo el Administrador de empresa puede cambiarlos, y cada cambio queda en la auditoría.
+
+**Módulo:** M2 · **Entrega:** E2 · **Dónde:** Web · **Prioridad:** Should · **Depende de:** HU-026, HU-099, HU-100 · **Reglas:** RN-88, RN-90, RN-91, RN-97, RN-98, D14, D31
 
 ---
 
@@ -1691,7 +1714,7 @@ HU-087 y HU-089 volvieron al alcance el 28-11-2026. HU-088 y HU-090 siguen fuera
 
 ## Resumen
 
-Total: 120 historias. En alcance: 82 (68 Must y 14 Should). Por entrega: Diseño 16, E1 46, E2 20 y Fuera de alcance 38.
+Total: 121 historias. En alcance: 87 (68 Must y 19 Should). Por entrega: Diseño 16, E1 46, E2 25 y Fuera de alcance 34.
 
 | ID | Historia | Módulo | Entrega | Dónde | Prioridad |
 |---|---|---|---|---|---|
@@ -1815,6 +1838,7 @@ Total: 120 historias. En alcance: 82 (68 Must y 14 Should). Por entrega: Diseño
 | HU-118 | Configurar el envío de correos | Técnico | E2 | No aplica | Must |
 | HU-119 | Registrar mi empresa con Microsoft | M1 | E1 | Web | Should |
 | HU-120 | Iniciar sesión con Microsoft y vincularla a mi cuenta | M1 | E1 | Web | Should |
+| HU-121 | Personalizar el color y el logo de la empresa | M2 | E2 | Web | Should |
 
 ---
 
@@ -1967,6 +1991,17 @@ Para reconocer con rapidez a qué historia pertenece cada sub-issue, usa el tít
   - **Criterios de aceptación:**
     - El perfil devuelve el cálculo con la tabla del reglamento: menos de 10 trabajadores, sin obligación; de 10 a 49, 1 por parte; de 50 a 99, 2; de 100 a 499, 3; de 500 a 999, 4; 1000 o más, 5.
     - El resultado no se guarda: se recalcula cada vez con el dato vigente del perfil.
+
+### HU-121 | Personalizar el color y el logo de la empresa
+
+- **Título:** `HU-121 Front — Configurar y aplicar el color y el logo de la empresa`
+  - **Criterios de aceptación:**
+    - La pantalla de configuración muestra la vista previa en vivo en claro y en oscuro, avisa cuando el color se ajusta o se parece a los de avisos o de riesgo, y permite volver al tema de Norvia.
+    - Al entrar, la web aplica el color y el logo de la empresa en todas las pantallas sin cambiar los avisos ni los colores de riesgo.
+- **Título:** `HU-121 Back — Guardar el color y los logos de la empresa`
+  - **Criterios de aceptación:**
+    - Guarda el color solo si tiene un formato válido y acepta logos solo del tipo y tamaño permitidos; rechaza los cambios de quien no es Administrador de empresa.
+    - Entrega el color y el logo vigentes a cualquier vínculo activo de la empresa, nunca los de otra empresa, y registra cada cambio en la auditoría.
 
 ### HU-029 | Elegir categorías de riesgo
 

@@ -26,6 +26,7 @@ Las historias detalladas de cada módulo están en [historias de usuario](10-his
 - Elegir el rubro: oficina administrativa, comercio o tienda, maquila o fábrica, o construcción.
 
 - Saber cuántos representantes exige la Comisión Mixta según el número de trabajadores permanentes, y recordar que un cambio en ese número se comunica a la Secretaría de Trabajo (HU-028, desde el 28-11-2026). Norvia no registra la comisión: M7 sigue fuera de alcance.
+- Elegir el color de marca y el logo de la empresa, que ven todas las personas con vínculo activo; los avisos y los colores de riesgo no cambian (HU-121, desde el 29-11-2026).
 
 La empresa es la única unidad organizativa: no se registran áreas.
 

@@ -1076,8 +1076,8 @@ Sus estilos están en `design-system.css` y su comportamiento en `design-system.
 
 ## Personalización por empresa
 
-**Alcance:** entregable posterior. La arquitectura (variables semánticas) ya lo soporta desde el
-primer entregable. La guía HTML incluye una demostración interactiva.
+**Alcance:** E2, como Should (HU-121; decisión D31 y reglas RN-97 y RN-98). La arquitectura (variables
+semánticas) ya lo soporta. La guía HTML incluye una demostración interactiva.
 
 ### Qué personaliza cada empresa
 
@@ -1166,13 +1166,19 @@ oscuras, como azul marino o grafito), se avisa con la vista previa en modo oscur
 
 ### Almacenamiento y aplicación
 
-- La escala se genera y valida **al guardar la configuración** y se guardan los 11 HEX por empresa
-  (más los 3 colores del botón y el color de texto si usa botón con texto oscuro).
-- Al cargar la app solo se leen y se aplican sobre `--color-brand-*` en `:root`. No se recalcula en cada carga.
+- **Solo se guarda el color que elige la empresa** (un HEX), además de sus logos. La escala, los colores
+  del botón y el color de texto sobre la marca no se guardan: se deducen del color, y guardarlos
+  repetiría un dato calculado (3FN, D31).
+- **Al cargar la app** se lee el color, se genera la escala con el método de arriba y se aplica sobre
+  `--color-brand-*` en `:root` (y, si la empresa usa botón con texto oscuro, sobre
+  `--color-action-primary*` y `--color-text-on-brand`). El cálculo toma microsegundos y es el mismo de
+  la vista previa, así que lo que se ve al configurar es lo que se ve después.
+- **El servidor no calcula la escala:** solo valida el formato del color. Ningún color se rechaza por
+  contraste (se ajusta o se advierte; ver "Color exacto" y "Casos especiales").
 - En la pantalla de configuración, el mismo cálculo corre en vivo para la vista previa.
 - Las conversiones se resuelven con librerías conocidas (por ejemplo Culori o Color.js).
 
-### Pantalla de configuración (a diseñar)
+### Pantalla de configuración (HU-121, a diseñar)
 
 Selector de color o campo hex, carga de logo, **vista previa en vivo**, avisos de ajuste o de
 parecido con los colores de riesgo, y un botón para volver al tema por defecto.
@@ -1201,4 +1207,4 @@ Pantalla `/auditoria` de solo lectura para `admin_empresa` y `responsable_sst` a
 - **Organización en Figma** (paso 2): estructura del archivo y variables.
 - **Breakpoints** exactos de celular / tablet / escritorio.
 - **Modo oscuro:** valores definidos (ver sección); falta revisar todas las pantallas en oscuro antes de lanzarlo, después del primer entregable.
-- **Personalización por empresa:** estrategia definida (ver sección); falta diseñar la pantalla de configuración. Entregable posterior.
+- **Personalización por empresa:** estrategia y almacenamiento definidos (ver sección); falta diseñar la pantalla de configuración (HU-121, E2).

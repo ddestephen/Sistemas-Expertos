@@ -175,3 +175,10 @@ Las reglas con artículo vienen del reglamento hondureño, explicado en el [marc
 | RN-94 | Un archivo de tipo `anexo_documento` solo lo puede subir o desactivar el `admin_empresa` o el `responsable_sst`. El `colaborador` y el `encuestado` solo pueden ver y descargar anexos de documentos en estado `vigente` |
 | RN-95 | Un archivo de tipo `documento_identidad` solo puede subirlo o desactivarlo el `admin_empresa`, el `responsable_sst`, o el vínculo dueño del archivo. Solo el `admin_empresa`, el `responsable_sst` y el vínculo dueño pueden descargarlo |
 | RN-96 | Un archivo de tipo `fotografia` puede subirlo o desactivarlo cualquier vínculo para sí mismo, o el `admin_empresa` y el `responsable_sst` para cualquier vínculo. Cualquier vínculo activo de la empresa puede ver las fotografías de cualquier otro vínculo |
+
+## Personalización por empresa
+
+| Código | Regla |
+|---|---|
+| RN-97 | Solo el `admin_empresa` cambia el color de marca y los logos de su empresa (D31). Todo vínculo activo de la empresa los ve al usar Norvia, incluido el encuestado. El staff de plataforma no los cambia. El inicio de sesión, los correos y las empresas sin personalización usan el tema de Norvia |
+| RN-98 | La empresa elige un solo color. Si no alcanza el contraste mínimo para leerse sobre los botones, Norvia lo ajusta y avisa; nunca lo rechaza por eso. Si se parece a los colores de avisos o de riesgo, se advierte antes de guardar. Los colores de avisos, de riesgo, de textos y de fondos no cambian con el color de la empresa |

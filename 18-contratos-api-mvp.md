@@ -179,6 +179,17 @@ Los filtros (`?rubroId=`, `?categoriaRiesgoId=`, `?peligroId=`) son opcionales. 
 
 **HU-028 (composición de la comisión, Should, ✅):** no tiene endpoint propio. `PerfilEmpresaResponseDto` suma el objeto `comision`, que se calcula al responder y no se guarda (RN-32). Lo devuelven el GET y el PUT del perfil, con los mismos permisos.
 
+### HU-121 | Color y logo de la empresa (Should, E2) — 🚧 {#hu-121-marca}
+
+| Método | Ruta | Request | Response | Permiso | Roles | Estado |
+|---|---|---|---|---|---|---|
+| GET | `api/empresas/marca` | — | `MarcaEmpresaResponseDto` | `empresa.marca.leer` | `admin_empresa`, `responsable_sst`, `colaborador`, `encuestado` | 🚧 |
+| PUT | `api/empresas/marca/color` | `ActualizarColorMarcaRequestDto` | `MarcaEmpresaResponseDto` | `empresa.marca.color` | `admin_empresa` | 🚧 |
+| POST | `api/empresas/marca/logos` | multipart | `MarcaEmpresaResponseDto` | `empresa.marca.logo` | `admin_empresa` | 🚧 |
+| POST | `api/empresas/marca/restablecimiento` | — | `MarcaEmpresaResponseDto` | `empresa.marca.restablecer` | `admin_empresa` | 🚧 |
+
+Va aparte del perfil porque lo leen los cuatro roles de empresa (RN-97) y el perfil solo el admin y el Responsable SST. Cuerpos en el [anexo](#anexo-hu-121).
+
 ---
 
 ## M3 — Encuestas (Must HU-029, 030, 031, 032)
@@ -399,6 +410,10 @@ Cada fila enlaza la sección del anexo con el cuerpo JSON. **Req** = cuerpo de e
 | HU-017 | POST | `/api/empresas` | JSON | `RegistrarEmpresaResponseDto` | Empresas |
 | HU-026 | GET | `/api/empresas/perfil` | — | `PerfilEmpresaResponseDto` | Perfil |
 | HU-026 | PUT | `/api/empresas/perfil` | JSON | `PerfilEmpresaResponseDto` | Perfil |
+| HU-121 | GET | `/api/empresas/marca` | — | `MarcaEmpresaResponseDto` | Marca |
+| HU-121 | PUT | `/api/empresas/marca/color` | JSON | `MarcaEmpresaResponseDto` | Marca |
+| HU-121 | POST | `/api/empresas/marca/logos` | multipart | `MarcaEmpresaResponseDto` | Marca |
+| HU-121 | POST | `/api/empresas/marca/restablecimiento` | — | `MarcaEmpresaResponseDto` | Marca |
 | HU-020 | POST | `/api/vinculos` | JSON | `CrearVinculoResponseDto` (201) | Vínculos |
 | HU-021 | GET | `/api/vinculos` | — | `VinculoResponseDto[]` | Vínculos |
 | HU-021 | GET | `/api/vinculos/{id}` | — | `VinculoResponseDto` | Vínculos |
@@ -1033,6 +1048,63 @@ El recordatorio de comunicar el cambio a la Secretaría (art. 17) lo muestra la 
 ```
 
 **Response 200:** mismo shape que GET.
+
+### M2 — Color y logo de la empresa (HU-121) — 🚧 {#anexo-hu-121}
+
+Todas las rutas toman la empresa del token (RN-06). Cada cambio se registra con `Auditor` en la misma unidad de trabajo (HU-099).
+
+#### `GET /api/empresas/marca`
+
+**Response 200** — `MarcaEmpresaResponseDto`
+
+```json
+{
+  "colorMarca": "#0F766E",
+  "logoClaro": {
+    "archivoId": "01936a10-....",
+    "url": "https://…/empresas/…/empresa/…/01936a10-…?X-Amz-Expires=300&…",
+    "expiraEn": "2026-11-29T18:05:00Z"
+  },
+  "logoOscuro": null
+}
+```
+
+- `colorMarca`: `null` si la empresa usa el tema de Norvia. El servidor **no** devuelve la escala: la web la calcula con este color (D31).
+- `logoClaro` y `logoOscuro`: el archivo activo de cada tipo, o `null`. La `url` es prefirmada y vence en unos 5 minutos (RN-91): la web la pide al iniciar la sesión o al recargar, y la imagen ya mostrada no se pierde al vencer. Si falta `logoOscuro`, la web usa `logoClaro`.
+
+#### `PUT /api/empresas/marca/color` — `ActualizarColorMarcaRequestDto`
+
+```json
+{ "colorMarca": "#0f766e" }
+```
+
+**Response 200:** mismo shape que GET, con el color en mayúsculas. El servidor guarda el color tal como lo elige el admin; el ajuste por contraste lo calcula la web al mostrarlo (RN-98).
+
+| Status / `codigo` | Cuándo |
+|---|---|
+| 400 `ValidationProblemDetails` | `colorMarca` vacío o fuera del formato `#RRGGBB` |
+| 403 | Quien llama no es `admin_empresa` (RN-97) |
+
+#### `POST /api/empresas/marca/logos`
+
+**Request:** `multipart/form-data`
+
+| Parte | Tipo |
+|---|---|
+| `tipo` | `logo_claro` o `logo_oscuro` |
+| `archivo` | file (PNG, JPEG o WebP, hasta 1 MB; sin SVG) |
+
+**Response 200:** mismo shape que GET. El logo anterior del mismo tipo queda inactivo (RN-90).
+
+| Status / `codigo` | Cuándo |
+|---|---|
+| 400 `ValidationProblemDetails` | Falta `tipo` o `archivo`, o `tipo` no es un tipo de logo |
+| 400 | Formato, tamaño o firma real del archivo no permitidos (RN-88) |
+| 403 | Quien llama no es `admin_empresa` (RN-97) |
+
+#### `POST /api/empresas/marca/restablecimiento`
+
+Vuelve al tema de Norvia: deja `colorMarca` en `null` y desactiva los dos logos, sin borrarlos (D31). **Response 200:** mismo shape que GET, con todo en `null`.
 
 ---
 

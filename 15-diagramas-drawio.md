@@ -40,7 +40,7 @@ Draw.io admite código Mermaid de forma nativa:
 
 # PARTE 1: Diagramas Entidad-Relación (Conceptuales / Negocio)
 
-Estos diagramas muestran las entidades y sus relaciones con verbos y cardinalidades. Son los mismos de la sección 3 de [modelo de datos](12-modelo-datos.md), que es la fuente de verdad. Modelo vigente: **43 tablas**, sin áreas, sin Google, sin comisión, sin equipos ni EPP, sin personas afectadas y sin informes (recorte del 13-11-2026).
+Estos diagramas muestran las entidades y sus relaciones con verbos y cardinalidades. Son los mismos de la sección 3 de [modelo de datos](12-modelo-datos.md), que es la fuente de verdad. Modelo vigente: **49 tablas**, sin áreas, sin Google, sin comisión, sin equipos ni EPP, sin personas afectadas y sin informes (recorte del 13-11-2026).
 
 ## 1.1 Acceso, empresa y catálogos
 
@@ -114,8 +114,6 @@ erDiagram
     PlantillaTarea |o--o{ Control : "sugiere"
     Accidente ||--o| InvestigacionAccidente : "se investiga en"
     Accidente |o--o{ Tarea : "genera medidas"
-    Tarea |o--o{ Archivo : "tiene evidencia"
-    Accidente |o--o{ Archivo : "tiene fotos"
 ```
 
 ---
@@ -133,7 +131,27 @@ erDiagram
 
 ---
 
-## 1.5 Diagrama ERD Conceptual Maestro Completo
+## 1.5 Archivos adjuntos y logo de la empresa
+
+```mermaid
+erDiagram
+    TipoArchivo ||--o{ Archivo : "clasifica"
+    VinculoEmpresa |o--o{ Archivo : "sube"
+    Archivo ||--o| ArchivoTarea : "se enlaza en"
+    Archivo ||--o| ArchivoAccidente : "se enlaza en"
+    Archivo ||--o| ArchivoDocumento : "se enlaza en"
+    Archivo ||--o| ArchivoVinculo : "se enlaza en"
+    Archivo ||--o| ArchivoEmpresa : "se enlaza en"
+    Tarea ||--o{ ArchivoTarea : "tiene evidencia"
+    Accidente ||--o{ ArchivoAccidente : "tiene evidencia"
+    Documento ||--o{ ArchivoDocumento : "tiene anexos"
+    VinculoEmpresa ||--o{ ArchivoVinculo : "tiene foto o documento"
+    Empresa ||--o{ ArchivoEmpresa : "tiene logo"
+```
+
+---
+
+## 1.6 Diagrama ERD Conceptual Maestro Completo
 
 ```mermaid
 erDiagram
@@ -189,8 +207,18 @@ erDiagram
     PlantillaTarea |o--o{ Control : "sugiere"
     Accidente ||--o| InvestigacionAccidente : "se investiga en"
     Accidente |o--o{ Tarea : "genera medidas"
-    Tarea |o--o{ Archivo : "tiene evidencia"
-    Accidente |o--o{ Archivo : "tiene fotos"
+    TipoArchivo ||--o{ Archivo : "clasifica"
+    VinculoEmpresa |o--o{ Archivo : "sube"
+    Archivo ||--o| ArchivoTarea : "se enlaza en"
+    Archivo ||--o| ArchivoAccidente : "se enlaza en"
+    Archivo ||--o| ArchivoDocumento : "se enlaza en"
+    Archivo ||--o| ArchivoVinculo : "se enlaza en"
+    Archivo ||--o| ArchivoEmpresa : "se enlaza en"
+    Tarea ||--o{ ArchivoTarea : "tiene evidencia"
+    Accidente ||--o{ ArchivoAccidente : "tiene evidencia"
+    Documento ||--o{ ArchivoDocumento : "tiene anexos"
+    VinculoEmpresa ||--o{ ArchivoVinculo : "tiene foto o documento"
+    Empresa ||--o{ ArchivoEmpresa : "tiene logo"
     PlantillaDocumento |o--o{ Documento : "modela"
     Documento ||--|{ VersionDocumento : "tiene"
     VersionDocumento |o--o{ Notificacion : "avisa política"
@@ -344,6 +372,7 @@ erDiagram
         integer TrabajadoresPermanentes
         date FechaInicioOperaciones
         varchar_12 Estado "NOT NULL; valores: activa, suspendida, inactiva"
+        char_7 ColorMarca "nulo = tema de Norvia (D31)"
         timestamptz CreadaEn "NOT NULL"
     }
 
@@ -395,7 +424,7 @@ erDiagram
 
 ---
 
-## 2.2 Dominio 2: Catálogos Globales de Seguridad y Salud (SST) (7 Tablas)
+## 2.2 Dominio 2: Catálogos Globales de Seguridad y Salud (SST) (8 Tablas)
 
 ```mermaid
 erDiagram
@@ -468,6 +497,17 @@ erDiagram
         smallint RubroId FK "→ Rubro"
         text Contenido "NOT NULL"
         boolean Activa "NOT NULL"
+    }
+
+    TipoArchivo {
+        uuid Id PK
+        varchar_50 Codigo UK "NOT NULL"
+        varchar_100 Nombre "NOT NULL"
+        varchar_15 Recurso "NOT NULL; valores: tarea, accidente, documento, vinculo, empresa"
+        text_array TiposContenido "NOT NULL; lista blanca de MIME"
+        integer TamanoMaximoMb "NOT NULL"
+        integer MaximoPorRecurso "nulo = sin límite"
+        boolean Activo "NOT NULL"
     }
 ```
 
@@ -633,7 +673,7 @@ erDiagram
 
 ---
 
-## 2.4 Dominio 4: Plan de Trabajo, Accidentes, Documentos y Notificaciones (7 Tablas)
+## 2.4 Dominio 4: Plan de Trabajo, Archivos, Accidentes, Documentos y Notificaciones (12 Tablas)
 
 ```mermaid
 erDiagram
@@ -645,9 +685,18 @@ erDiagram
     Accidente |o--o{ Tarea : "EmpresaId + AccidenteId"
     VinculoEmpresa ||--o{ Tarea : "EmpresaId + CreadaPorId"
     Empresa ||--o{ Archivo : "EmpresaId"
+    TipoArchivo ||--o{ Archivo : "TipoArchivoId"
     VinculoEmpresa |o--o{ Archivo : "EmpresaId + SubidoPorId"
-    Tarea |o--o{ Archivo : "EmpresaId + TareaId"
-    Accidente |o--o{ Archivo : "EmpresaId + AccidenteId"
+    Archivo ||--o| ArchivoTarea : "EmpresaId + ArchivoId"
+    Tarea ||--o{ ArchivoTarea : "EmpresaId + TareaId"
+    Archivo ||--o| ArchivoAccidente : "EmpresaId + ArchivoId"
+    Accidente ||--o{ ArchivoAccidente : "EmpresaId + AccidenteId"
+    Archivo ||--o| ArchivoDocumento : "EmpresaId + ArchivoId"
+    Documento ||--o{ ArchivoDocumento : "EmpresaId + DocumentoId"
+    Archivo ||--o| ArchivoVinculo : "EmpresaId + ArchivoId"
+    VinculoEmpresa ||--o{ ArchivoVinculo : "EmpresaId + VinculoEmpresaId"
+    Archivo ||--o| ArchivoEmpresa : "EmpresaId + ArchivoId"
+    Empresa ||--o{ ArchivoEmpresa : "EmpresaId"
     Empresa ||--o{ Accidente : "EmpresaId"
     VinculoEmpresa |o--o{ Accidente : "EmpresaId + DescartadoPorId"
     Empresa ||--o{ InvestigacionAccidente : "EmpresaId"
@@ -688,14 +737,44 @@ erDiagram
     Archivo {
         uuid Id PK
         uuid EmpresaId FK "NOT NULL; → Empresa"
-        varchar_255 NombreOriginal "NOT NULL"
+        uuid TipoArchivoId FK "NOT NULL; → TipoArchivo"
+        varchar_500 ClaveObjeto "NOT NULL; la genera el servidor"
+        varchar_260 NombreOriginal "NOT NULL"
         varchar_100 TipoContenido "NOT NULL"
         bigint TamanoBytes "NOT NULL"
-        varchar_500 ClaveAlmacenamiento UK "NOT NULL"
-        uuid SubidoPorId FK "FK comp → VinculoEmpresa (nulo en adjuntos anónimos)"
-        timestamptz SubidoEn "NOT NULL"
-        uuid TareaId FK "FK comp → Tarea"
-        uuid AccidenteId FK "FK comp → Accidente"
+        char_64 HashSha256 "NOT NULL"
+        uuid SubidoPorId FK "FK comp → VinculoEmpresa (nulo en evidencias anónimas)"
+        timestamptz FechaSubida "NOT NULL"
+        boolean Activo "NOT NULL"
+    }
+
+    ArchivoTarea {
+        uuid EmpresaId PK "NOT NULL; → Empresa"
+        uuid TareaId PK "FK comp → Tarea"
+        uuid ArchivoId PK "FK comp → Archivo"
+    }
+
+    ArchivoAccidente {
+        uuid EmpresaId PK "NOT NULL; → Empresa"
+        uuid AccidenteId PK "FK comp → Accidente"
+        uuid ArchivoId PK "FK comp → Archivo"
+    }
+
+    ArchivoDocumento {
+        uuid EmpresaId PK "NOT NULL; → Empresa"
+        uuid DocumentoId PK "FK comp → Documento"
+        uuid ArchivoId PK "FK comp → Archivo"
+    }
+
+    ArchivoVinculo {
+        uuid EmpresaId PK "NOT NULL; → Empresa"
+        uuid VinculoEmpresaId PK "FK comp → VinculoEmpresa"
+        uuid ArchivoId PK "FK comp → Archivo"
+    }
+
+    ArchivoEmpresa {
+        uuid EmpresaId PK "NOT NULL; → Empresa (el recurso)"
+        uuid ArchivoId PK "FK comp → Archivo"
     }
 
     Accidente {
@@ -769,9 +848,9 @@ erDiagram
 
 ---
 
-## 2.5 Diagrama Relacional Físico Maestro Completo (43 Tablas)
+## 2.5 Diagrama Relacional Físico Maestro Completo (49 Tablas)
 
-*(Copia el bloque siguiente si deseas importar las 43 tablas de Norvia con todas sus relaciones foráneas en un solo lienzo de draw.io).*
+*(Copia el bloque siguiente si deseas importar las 49 tablas de Norvia con todas sus relaciones foráneas en un solo lienzo de draw.io).*
 
 ```mermaid
 erDiagram
@@ -846,9 +925,18 @@ erDiagram
     Accidente |o--o{ Tarea : "EmpresaId + AccidenteId"
     VinculoEmpresa ||--o{ Tarea : "EmpresaId + CreadaPorId"
     Empresa ||--o{ Archivo : "EmpresaId"
+    TipoArchivo ||--o{ Archivo : "TipoArchivoId"
     VinculoEmpresa |o--o{ Archivo : "EmpresaId + SubidoPorId"
-    Tarea |o--o{ Archivo : "EmpresaId + TareaId"
-    Accidente |o--o{ Archivo : "EmpresaId + AccidenteId"
+    Archivo ||--o| ArchivoTarea : "EmpresaId + ArchivoId"
+    Tarea ||--o{ ArchivoTarea : "EmpresaId + TareaId"
+    Archivo ||--o| ArchivoAccidente : "EmpresaId + ArchivoId"
+    Accidente ||--o{ ArchivoAccidente : "EmpresaId + AccidenteId"
+    Archivo ||--o| ArchivoDocumento : "EmpresaId + ArchivoId"
+    Documento ||--o{ ArchivoDocumento : "EmpresaId + DocumentoId"
+    Archivo ||--o| ArchivoVinculo : "EmpresaId + ArchivoId"
+    VinculoEmpresa ||--o{ ArchivoVinculo : "EmpresaId + VinculoEmpresaId"
+    Archivo ||--o| ArchivoEmpresa : "EmpresaId + ArchivoId"
+    Empresa ||--o{ ArchivoEmpresa : "EmpresaId"
     Empresa ||--o{ Accidente : "EmpresaId"
     VinculoEmpresa |o--o{ Accidente : "EmpresaId + DescartadoPorId"
     Empresa ||--o{ InvestigacionAccidente : "EmpresaId"
@@ -982,6 +1070,7 @@ erDiagram
         integer TrabajadoresPermanentes
         date FechaInicioOperaciones
         varchar_12 Estado "NOT NULL; valores: activa, suspendida, inactiva"
+        char_7 ColorMarca "nulo = tema de Norvia (D31)"
         timestamptz CreadaEn "NOT NULL"
     }
 
@@ -1092,6 +1181,17 @@ erDiagram
         smallint RubroId FK "→ Rubro"
         text Contenido "NOT NULL"
         boolean Activa "NOT NULL"
+    }
+
+    TipoArchivo {
+        uuid Id PK
+        varchar_50 Codigo UK "NOT NULL"
+        varchar_100 Nombre "NOT NULL"
+        varchar_15 Recurso "NOT NULL; valores: tarea, accidente, documento, vinculo, empresa"
+        text_array TiposContenido "NOT NULL; lista blanca de MIME"
+        integer TamanoMaximoMb "NOT NULL"
+        integer MaximoPorRecurso "nulo = sin límite"
+        boolean Activo "NOT NULL"
     }
 
     Encuesta {
@@ -1231,14 +1331,44 @@ erDiagram
     Archivo {
         uuid Id PK
         uuid EmpresaId FK "NOT NULL; → Empresa"
-        varchar_255 NombreOriginal "NOT NULL"
+        uuid TipoArchivoId FK "NOT NULL; → TipoArchivo"
+        varchar_500 ClaveObjeto "NOT NULL; la genera el servidor"
+        varchar_260 NombreOriginal "NOT NULL"
         varchar_100 TipoContenido "NOT NULL"
         bigint TamanoBytes "NOT NULL"
-        varchar_500 ClaveAlmacenamiento UK "NOT NULL"
-        uuid SubidoPorId FK "FK comp → VinculoEmpresa (nulo en adjuntos anónimos)"
-        timestamptz SubidoEn "NOT NULL"
-        uuid TareaId FK "FK comp → Tarea"
-        uuid AccidenteId FK "FK comp → Accidente"
+        char_64 HashSha256 "NOT NULL"
+        uuid SubidoPorId FK "FK comp → VinculoEmpresa (nulo en evidencias anónimas)"
+        timestamptz FechaSubida "NOT NULL"
+        boolean Activo "NOT NULL"
+    }
+
+    ArchivoTarea {
+        uuid EmpresaId PK "NOT NULL; → Empresa"
+        uuid TareaId PK "FK comp → Tarea"
+        uuid ArchivoId PK "FK comp → Archivo"
+    }
+
+    ArchivoAccidente {
+        uuid EmpresaId PK "NOT NULL; → Empresa"
+        uuid AccidenteId PK "FK comp → Accidente"
+        uuid ArchivoId PK "FK comp → Archivo"
+    }
+
+    ArchivoDocumento {
+        uuid EmpresaId PK "NOT NULL; → Empresa"
+        uuid DocumentoId PK "FK comp → Documento"
+        uuid ArchivoId PK "FK comp → Archivo"
+    }
+
+    ArchivoVinculo {
+        uuid EmpresaId PK "NOT NULL; → Empresa"
+        uuid VinculoEmpresaId PK "FK comp → VinculoEmpresa"
+        uuid ArchivoId PK "FK comp → Archivo"
+    }
+
+    ArchivoEmpresa {
+        uuid EmpresaId PK "NOT NULL; → Empresa (el recurso)"
+        uuid ArchivoId PK "FK comp → Archivo"
     }
 
     Accidente {

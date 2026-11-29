@@ -2,9 +2,9 @@
 
 **Para qué sirve:** define todas las tablas de Norvia, sus columnas, relaciones, restricciones e índices. Es la base del diagrama entidad-relación (ERD) que exige el curso y de la implementación con EF Core.
 
-El modelo aplica las [decisiones](08-decisiones-bd.md) D1 a D30 y las [reglas de negocio](07-reglas-negocio.md). Parte de las [entidades candidatas](09-entidades.md) y agrega tablas que el diseño hizo necesarias: OpcionPregunta, EncuestaVersion, EncuestaOpcion, DetalleRespuestaOpcion, ParticipacionEncuesta, Persona, **Acceso**, **AccesoProveedor**, `VinculoEmpresa`, `StaffPlataforma`, **RefreshToken**, historiales de estado y RBAC (`Permiso`, `RolPermiso`, `RolStaffPlataformaPermiso`).
+El modelo aplica las [decisiones](08-decisiones-bd.md) D1 a D31 y las [reglas de negocio](07-reglas-negocio.md). Parte de las [entidades candidatas](09-entidades.md) y agrega tablas que el diseño hizo necesarias: OpcionPregunta, EncuestaVersion, EncuestaOpcion, DetalleRespuestaOpcion, ParticipacionEncuesta, Persona, **Acceso**, **AccesoProveedor**, `VinculoEmpresa`, `StaffPlataforma`, **RefreshToken**, historiales de estado, RBAC (`Permiso`, `RolPermiso`, `RolStaffPlataformaPermiso`) y las tablas de enlace de archivos (`ArchivoTarea`, `ArchivoAccidente`, `ArchivoDocumento`, `ArchivoVinculo` y `ArchivoEmpresa`).
 
-Tiene **43 tablas**. Tras la reducción de alcance del 13-11-2026 no hay áreas, ni integración con Google, ni tablas de comisión, equipos, EPP, personas afectadas o informes; la lista de tablas retiradas está en [entidades](09-entidades.md#recortadas-13-11-2026).
+Tiene **49 tablas**. Tras la reducción de alcance del 13-11-2026 no hay áreas, ni integración con Google, ni tablas de comisión, equipos, EPP, personas afectadas o informes; la lista de tablas retiradas está en [entidades](09-entidades.md#recortadas-13-11-2026).
 
 ### Nombres de persona (3FN)
 
@@ -58,7 +58,7 @@ Las columnas que terminan en `En`, como `CreadoEn` o `RegistradoEn`, toman la ho
 | Tipo de tabla | Tiene `EmpresaId` | Tablas |
 |---|---|---|
 | Raíz | Es la empresa | Empresa |
-| Global | No | Persona, Usuario, Acceso, AccesoProveedor, VerificacionCorreo, RefreshToken, StaffPlataforma, RolStaffPlataforma, Rol, Permiso, RolPermiso, RolStaffPlataformaPermiso, Rubro, CategoriaRiesgo, PreguntaExploratoria, OpcionPregunta, Peligro, PlantillaTarea, PlantillaDocumento |
+| Global | No | Persona, Usuario, Acceso, AccesoProveedor, VerificacionCorreo, RefreshToken, StaffPlataforma, RolStaffPlataforma, Rol, Permiso, RolPermiso, RolStaffPlataformaPermiso, Rubro, CategoriaRiesgo, PreguntaExploratoria, OpcionPregunta, Peligro, PlantillaTarea, PlantillaDocumento, TipoArchivo |
 | De empresa | Sí, obligatorio | Las demás tablas operativas (incluye VinculoEmpresa y historiales) |
 
 Reglas que cumplen todas las tablas de empresa:
@@ -148,8 +148,6 @@ erDiagram
     PlantillaTarea |o--o{ Control : "sugiere"
     Accidente ||--o| InvestigacionAccidente : "se investiga en"
     Accidente |o--o{ Tarea : "genera medidas"
-    Tarea |o--o{ Archivo : "tiene evidencia"
-    Accidente |o--o{ Archivo : "tiene fotos"
 ```
 
 ### 3.4 Documentos y notificaciones
@@ -162,6 +160,26 @@ erDiagram
     Tarea |o--o{ Notificacion : "avisa asignación"
     VinculoEmpresa ||--o{ Notificacion : "recibe"
 ```
+
+### 3.5 Archivos adjuntos y logo de la empresa
+
+```mermaid
+erDiagram
+    TipoArchivo ||--o{ Archivo : "clasifica"
+    VinculoEmpresa |o--o{ Archivo : "sube"
+    Archivo ||--o| ArchivoTarea : "se enlaza en"
+    Archivo ||--o| ArchivoAccidente : "se enlaza en"
+    Archivo ||--o| ArchivoDocumento : "se enlaza en"
+    Archivo ||--o| ArchivoVinculo : "se enlaza en"
+    Archivo ||--o| ArchivoEmpresa : "se enlaza en"
+    Tarea ||--o{ ArchivoTarea : "tiene evidencia"
+    Accidente ||--o{ ArchivoAccidente : "tiene evidencia"
+    Documento ||--o{ ArchivoDocumento : "tiene anexos"
+    VinculoEmpresa ||--o{ ArchivoVinculo : "tiene foto o documento"
+    Empresa ||--o{ ArchivoEmpresa : "tiene logo"
+```
+
+Cada archivo se enlaza con un solo recurso; lo garantiza la aplicación. Aquí sí se dibuja la FK de `ArchivoEmpresa` hacia `Empresa`, porque la empresa es el recurso. El color de marca es una columna de `Empresa` (D31), sin tabla propia.
 
 ## 4. Diccionario de datos
 
@@ -453,6 +471,33 @@ Políticas y procedimientos modelo.
 - **Marcador fuera de la lista:** no se reemplaza y queda tal cual en el borrador. La ayuda del editor de plantillas (HU-023) muestra los marcadores válidos.
 - **Plantillas iniciales:** la política de SST (`politica_sst`) y el procedimiento de investigación de accidentes (`procedimiento_investigacion`), para todos los rubros, se cargan con el contenido SST inicial (HU-097), redactadas a partir del reglamento STSS-053-04.
 
+#### TipoArchivo
+
+Catálogo de los tipos de archivo que se pueden subir (D14). Define los formatos, el tamaño máximo, cuántos archivos activos admite cada recurso y a qué recurso aplica. Lo carga el contenido inicial.
+
+| Columna | Tipo | Nulo | Clave | Descripción y restricciones |
+|---|---|---|---|---|
+| Id | uuid | No | PK | |
+| Codigo | varchar(50) | No | UQ | Ver la tabla de abajo |
+| Nombre | varchar(100) | No | | |
+| Recurso | varchar(15) | No | | `tarea`, `accidente`, `documento`, `vinculo`, `empresa` |
+| TiposContenido | text[] | No | | Lista blanca de tipos MIME (RN-88) |
+| TamanoMaximoMb | integer | No | | |
+| MaximoPorRecurso | integer | Sí | | Archivos activos del tipo por recurso; nulo = sin límite (RN-90) |
+| Activo | boolean | No | | Por defecto `true` |
+
+**Tipos iniciales:**
+
+| Código | Recurso | Formatos | Máximo | Activos por recurso |
+|---|---|---|---|---|
+| `evidencia_tarea` | `tarea` | PDF, JPEG, PNG, WebP | 10 MB | Sin límite |
+| `evidencia_evento` | `accidente` | PDF, JPEG, PNG, WebP | 10 MB | Sin límite |
+| `anexo_documento` | `documento` | PDF, Word (`.docx`), Excel (`.xlsx`) | 10 MB | Sin límite |
+| `documento_identidad` | `vinculo` | PDF, JPEG, PNG | 5 MB | 1 |
+| `fotografia` | `vinculo` | JPEG, PNG, WebP | 2 MB | 1 |
+| `logo_claro` | `empresa` | PNG, JPEG, WebP (sin SVG, D31) | 1 MB | 1 |
+| `logo_oscuro` | `empresa` | PNG, JPEG, WebP (sin SVG, D31) | 1 MB | 1 |
+
 ### 4.2 Tabla raíz
 
 #### Empresa
@@ -468,6 +513,7 @@ Políticas y procedimientos modelo.
 | TrabajadoresPermanentes | integer | Sí | | CHECK `>= 0` |
 | FechaInicioOperaciones | date | Sí | | Dato informativo del perfil |
 | Estado | varchar(12) | No | | `activa`, `suspendida`, `inactiva` (D22, RN-60) |
+| ColorMarca | char(7) | Sí | | Color de marca (D31, RN-98). CHECK: `#` y 6 dígitos hexadecimales en mayúscula. Nulo = tema de Norvia. La escala de tonos no se guarda |
 | CreadaEn | timestamptz | No | | Lo fija el servidor |
 
 ### 4.3 Tablas de empresa
@@ -796,22 +842,37 @@ Tareas de todos los módulos (D6). El origen se deduce de qué columna de origen
 
 #### Archivo
 
-Datos y enlace de cada archivo guardado en el almacenamiento externo (D14). El archivo en sí no está en la base de datos.
+Metadatos de cada archivo guardado en el almacenamiento externo (D14). El archivo en sí no está en la base de datos. A qué recurso pertenece lo dicen las tablas de enlace de abajo.
 
 | Columna | Tipo | Nulo | Clave | Descripción y restricciones |
 |---|---|---|---|---|
 | Id | uuid | No | PK | |
 | EmpresaId | uuid | No | FK → Empresa | |
-| NombreOriginal | varchar(255) | No | | |
-| TipoContenido | varchar(100) | No | | Por ejemplo `image/jpeg` o `application/pdf` |
-| TamanoBytes | bigint | No | | CHECK `> 0`. El máximo se define en los requerimientos no funcionales |
-| ClaveAlmacenamiento | varchar(500) | No | UQ | Ubicación en el almacenamiento externo |
-| SubidoPorId | uuid | Sí | FK compuesta → VinculoEmpresa | Obligatorio en evidencias de tareas; nulo en adjuntos de reportes anónimos (D11) |
-| SubidoEn | timestamptz | No | | |
-| TareaId | uuid | Sí | FK compuesta → Tarea | Evidencia de una tarea |
-| AccidenteId | uuid | Sí | FK compuesta → Accidente | Foto o documento de un evento |
+| TipoArchivoId | uuid | No | FK → TipoArchivo | Formatos, tamaño y recurso permitidos (RN-88) |
+| ClaveObjeto | varchar(500) | No | | Ubicación en el almacenamiento externo; la genera el servidor (RN-89) |
+| NombreOriginal | varchar(260) | No | | |
+| TipoContenido | varchar(100) | No | | Tipo MIME, por ejemplo `image/png`; debe estar en la lista del tipo |
+| TamanoBytes | bigint | No | | No supera `TipoArchivo.TamanoMaximoMb` |
+| HashSha256 | char(64) | No | | Huella del contenido |
+| SubidoPorId | uuid | Sí | FK compuesta → VinculoEmpresa | Nulo en las evidencias de un reporte anónimo de evento (D11) |
+| FechaSubida | timestamptz | No | | Lo fija el servidor |
+| Activo | boolean | No | | Por defecto `true`. Un archivo reemplazado o quitado pasa a `false` y queda en el historial (RN-90) |
 
-**Restricciones:** CHECK: como máximo una de las dos columnas de dueño tiene valor. CHECK: si `TareaId` tiene valor, `SubidoPorId` tiene valor; si `AccidenteId` tiene valor, `SubidoPorId` es nulo (preserva el anonimato del reporte). La matriz en PDF se genera al pedirla y no se guarda.
+**Restricciones:** el tipo del archivo debe aplicar al recurso con el que se enlaza, y quién puede subirlo, verlo o desactivarlo depende del tipo (RN-90, RN-92 a RN-97); lo valida la aplicación. La descarga solo se hace con URL prefirmada de corta duración (RN-91). La matriz en PDF se genera al pedirla y no se guarda.
+
+#### Tablas de enlace de archivos
+
+Cada una une un archivo con su recurso. No tienen `Id` propio: la PK es compuesta y empieza por `EmpresaId`. Las dos FK son compuestas con `EmpresaId`, incluida `(EmpresaId, ArchivoId) → Archivo (EmpresaId, Id)`, así la base rechaza enlazar un archivo de una empresa con un recurso de otra (D15).
+
+| Tabla | Recurso (FK compuesta) | PK | Tipos de archivo |
+|---|---|---|---|
+| ArchivoTarea | `TareaId` → Tarea | `(EmpresaId, TareaId, ArchivoId)` | `evidencia_tarea` |
+| ArchivoAccidente | `AccidenteId` → Accidente | `(EmpresaId, AccidenteId, ArchivoId)` | `evidencia_evento` |
+| ArchivoDocumento | `DocumentoId` → Documento | `(EmpresaId, DocumentoId, ArchivoId)` | `anexo_documento` |
+| ArchivoVinculo | `VinculoEmpresaId` → VinculoEmpresa | `(EmpresaId, VinculoEmpresaId, ArchivoId)` | `documento_identidad`, `fotografia` |
+| ArchivoEmpresa | La propia empresa (`EmpresaId` → Empresa) | `(EmpresaId, ArchivoId)` | `logo_claro`, `logo_oscuro` (D31) |
+
+`ArchivoVinculo` apunta a `VinculoEmpresa` y no a `Persona`, que es global (D14). En `ArchivoEmpresa` el recurso es la misma empresa, así que no repite la columna.
 
 #### Accidente
 
@@ -935,7 +996,7 @@ Aviso a un operador con vínculo (D28). Se ve dentro de Norvia y se envía por c
 | RiesgoEmpresa – origen | Muchos a cero o uno | Dos FK opcionales (`EncuestaId`, `AccidenteId`) y CHECK de máximo una |
 | EvaluacionRiesgo – Accidente | Muchos a cero o uno | FK opcional `AccidenteId`; solo en evaluaciones iniciales |
 | Tarea – origen | Muchos a cero o uno | Dos FK opcionales (`RiesgoEmpresaId`, `AccidenteId`) y CHECK de máximo una |
-| Archivo – dueño | Muchos a cero o uno | Dos FK opcionales y CHECK de máximo una |
+| Archivo – recurso | Uno a uno en la práctica | Tablas de enlace ArchivoTarea, ArchivoAccidente, ArchivoDocumento, ArchivoVinculo y ArchivoEmpresa; la aplicación enlaza cada archivo con un solo recurso |
 | Notificacion – origen | Muchos a uno | Dos FK opcionales y CHECK según `Tipo` |
 
 ## 6. Eliminación y actualización
@@ -964,6 +1025,7 @@ PostgreSQL crea índices automáticamente para las PK y los valores únicos, per
 | DetalleRespuesta | `(EncuestaPreguntaId, EncuestaOpcionId)` | Reporte anónimo y sugerencias |
 | DetalleRespuestaOpcion | `(EncuestaPreguntaId, EncuestaOpcionId)` | Reporte anónimo de opción múltiple |
 | Notificacion | `(EmpresaId, DestinatarioId, LeidaEn)` | Mis notificaciones sin leer |
+| Archivo | `(EmpresaId, TipoArchivoId, Activo)` | Archivos activos de un tipo (p. ej. el logo vigente) |
 | Notificacion | `(CorreoEstado) WHERE CorreoEstado IN ('pendiente','fallido')` | Reintentos de correo |
 | RegistroAuditoria | `(EmpresaId, Fecha DESC)` y `(Entidad, EntidadId)` | Consulta de auditoría |
 
@@ -976,13 +1038,16 @@ Cada columna guarda un solo valor:
 - Las opciones de una pregunta están en OpcionPregunta y EncuestaOpcion.
 - Las opciones elegidas en una pregunta de opción múltiple están en DetalleRespuestaOpcion.
 - Las categorías de una encuesta están en EncuestaCategoria.
-- Las fotos y evidencias están en Archivo.
+- Las fotos, evidencias, anexos y logos están en Archivo, y su recurso en las tablas de enlace.
 
-La única excepción es `RegistroAuditoria.Detalle`, que es `jsonb`: guarda información de contexto que no se consulta por campos ni se relaciona con otras tablas.
+Hay dos excepciones:
+
+- `RegistroAuditoria.Detalle`, que es `jsonb`: guarda información de contexto que no se consulta por campos ni se relaciona con otras tablas.
+- `TipoArchivo.TiposContenido`, que es `text[]`: la lista blanca de formatos se lee siempre completa al validar un archivo y no se relaciona con otras tablas.
 
 ### Segunda forma normal (2FN)
 
-Las tablas con PK compuesta (EncuestaCategoria, ParticipacionEncuesta, DetalleRespuesta, DetalleRespuestaOpcion, RolPermiso, RolStaffPlataformaPermiso) solo tienen atributos que dependen de toda la llave. Por ejemplo, `DetalleRespuesta.TextoLibre` depende de la respuesta y de la pregunta a la vez.
+Las tablas con PK compuesta (EncuestaCategoria, ParticipacionEncuesta, DetalleRespuesta, DetalleRespuestaOpcion, RolPermiso, RolStaffPlataformaPermiso y las tablas de enlace de archivos) solo tienen atributos que dependen de toda la llave. Por ejemplo, `DetalleRespuesta.TextoLibre` depende de la respuesta y de la pregunta a la vez.
 
 ### Tercera forma normal (3FN)
 
@@ -997,6 +1062,7 @@ No se guardan datos que se puedan obtener de otros:
 | Número de participantes de una encuesta | Conteo en ParticipacionEncuesta |
 | Origen de una tarea | Columna de origen que tiene valor |
 | Estadísticas de accidentes | Conteo de Accidente por `Tipo` y periodo |
+| Escala de color de la empresa y colores de su botón | Se calculan a partir de `Empresa.ColorMarca` al usarlos (D31) |
 
 ### Duplicaciones intencionales
 
@@ -1075,6 +1141,8 @@ Estas columnas repiten un dato a propósito, sin romper la 3FN:
 | RN-94 | App | Validación en `SubirArchivoDocumento` y `ListarArchivosDocumento`: rol del token y `VersionDocumento.Estado` |
 | RN-95 | App | Validación en `SubirArchivoVinculo`: `documento_identidad` → solo el dueño o admin/SST ven y descargan |
 | RN-96 | App | Validación en `SubirArchivoVinculo`: `fotografia` → cualquier vínculo de la empresa puede descargar |
+| RN-97 | App | Solo `admin_empresa` cambia `Empresa.ColorMarca` y los archivos de ArchivoEmpresa; cualquier vínculo activo lee el color y el logo vigentes |
+| RN-98 | BD y App | CHECK de formato en `Empresa.ColorMarca`; el ajuste por contraste y la advertencia por parecido con avisos y riesgo se calculan al elegir el color, sin guardarse |
 
 ## 10. Informe anual
 
