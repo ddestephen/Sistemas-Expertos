@@ -179,15 +179,15 @@ Los filtros (`?rubroId=`, `?categoriaRiesgoId=`, `?peligroId=`) son opcionales. 
 
 **HU-028 (composición de la comisión, Should, ✅):** no tiene endpoint propio. `PerfilEmpresaResponseDto` suma el objeto `comision`, que se calcula al responder y no se guarda (RN-32). Lo devuelven el GET y el PUT del perfil, con los mismos permisos.
 
-### HU-121 | Color y logo de la empresa (Should, E2) — 🚧 {#hu-121-marca}
+### HU-121 | Color y logo de la empresa (Should, E2) — ✅ {#hu-121-marca}
 
 | Método | Ruta | Request | Response | Permiso | Roles | Estado |
 |---|---|---|---|---|---|---|
-| GET | `api/empresas/marca` | — | `MarcaEmpresaResponseDto` | `empresa.marca.leer` | `admin_empresa`, `responsable_sst`, `colaborador`, `encuestado` | 🚧 |
-| PUT | `api/empresas/marca/color` | `ActualizarColorMarcaRequestDto` | `MarcaEmpresaResponseDto` | `empresa.marca.color` | `admin_empresa` | 🚧 |
-| POST | `api/empresas/marca/logos` | multipart | `MarcaEmpresaResponseDto` | `empresa.marca.logo` | `admin_empresa` | 🚧 |
-| PATCH | `api/empresas/marca/logos/{tipo}/estado` | `{ "activo": false }` | `MarcaEmpresaResponseDto` | `empresa.marca.logo.desactivar` | `admin_empresa` | 🚧 |
-| POST | `api/empresas/marca/restablecimiento` | — | `MarcaEmpresaResponseDto` | `empresa.marca.restablecer` | `admin_empresa` | 🚧 |
+| GET | `api/empresas/marca` | — | `MarcaEmpresaResponseDto` | `empresa.marca.leer` | `admin_empresa`, `responsable_sst`, `colaborador`, `encuestado` | ✅ |
+| PUT | `api/empresas/marca/color` | `ActualizarColorMarcaRequestDto` | `MarcaEmpresaResponseDto` | `empresa.marca.color` | `admin_empresa` | ✅ |
+| POST | `api/empresas/marca/logos` | multipart | `MarcaEmpresaResponseDto` | `empresa.marca.logo` | `admin_empresa` | ✅ |
+| PATCH | `api/empresas/marca/logos/{tipo}/estado` | `{ "activo": false }` | `MarcaEmpresaResponseDto` | `empresa.marca.logo.desactivar` | `admin_empresa` | ✅ |
+| POST | `api/empresas/marca/restablecimiento` | — | `MarcaEmpresaResponseDto` | `empresa.marca.restablecer` | `admin_empresa` | ✅ |
 
 Va aparte del perfil porque lo leen los cuatro roles de empresa (RN-97) y el perfil solo el admin y el Responsable SST. Cuerpos en el [anexo](#anexo-hu-121).
 
@@ -1051,7 +1051,7 @@ El recordatorio de comunicar el cambio a la Secretaría (art. 17) lo muestra la 
 
 **Response 200:** mismo shape que GET.
 
-### M2 — Color y logo de la empresa (HU-121) — 🚧 {#anexo-hu-121}
+### M2 — Color y logo de la empresa (HU-121) — ✅ {#anexo-hu-121}
 
 Todas las rutas toman la empresa del token (RN-06). Cada cambio se registra con `Auditor` en la misma unidad de trabajo (HU-099).
 
@@ -1065,14 +1065,15 @@ Todas las rutas toman la empresa del token (RN-06). Cada cambio se registra con 
   "logoClaro": {
     "archivoId": "01936a10-....",
     "url": "https://…/empresas/…/empresa/…/01936a10-…?X-Amz-Expires=300&…",
-    "expiraEn": "2026-11-29T18:05:00Z"
+    "nombreOriginal": "logo-los-pinos.png",
+    "tamanoBytes": 42318
   },
   "logoOscuro": null
 }
 ```
 
 - `colorMarca`: `null` si la empresa usa el tema de Norvia. El servidor **no** devuelve la escala: la web la calcula con este color (D31).
-- `logoClaro` y `logoOscuro`: el archivo activo de cada tipo, o `null`. La `url` es prefirmada y vence en unos 5 minutos (RN-91): la web la pide al iniciar la sesión o al recargar, y la imagen ya mostrada no se pierde al vencer. Si falta `logoOscuro`, la web usa `logoClaro`.
+- `logoClaro` y `logoOscuro`: el archivo activo de cada tipo, o `null`, con su nombre y tamaño (los muestra la pantalla de configuración). La `url` es prefirmada y vence en unos 5 minutos (RN-91): la web la pide al iniciar la sesión o al recargar, y la imagen ya mostrada no se pierde al vencer; si una imagen falla al cargar, la web vuelve a pedir la marca (como mucho una vez por minuto). No se devuelve la hora de vencimiento: depende de la configuración del almacenamiento. Si falta `logoOscuro`, la web usa `logoClaro`.
 
 #### `PUT /api/empresas/marca/color` — `ActualizarColorMarcaRequestDto`
 
@@ -1100,17 +1101,19 @@ Todas las rutas toman la empresa del token (RN-06). Cada cambio se registra con 
 
 | Status / `codigo` | Cuándo |
 |---|---|
-| 400 `ValidationProblemDetails` | Falta `tipo` o `archivo`, o `tipo` no es un tipo de logo |
-| 400 | Formato, tamaño o firma real del archivo no permitidos (RN-88) |
+| 400 `ValidationProblemDetails` | Falta `tipo` o `archivo` |
+| 400 `empresas.tipo_logo_invalido` | `tipo` no es `logo_claro` ni `logo_oscuro` |
+| 400 `archivo.mime_no_permitido` · `archivo.demasiado_grande` · `archivo.firma_invalida` | Formato, tamaño o firma real del archivo no permitidos (RN-88) |
 | 403 | Quien llama no es `admin_empresa` (RN-97) |
 
 #### `PATCH /api/empresas/marca/logos/{tipo}/estado`
 
-Quita un solo logo (`tipo` = `logo_claro` o `logo_oscuro`): lo desactiva sin borrarlo. Cuerpo `{ "activo": false }`; solo se admite `false`. **Response 200:** mismo shape que GET.
+Quita un solo logo (`tipo` = `logo_claro` o `logo_oscuro`): lo desactiva sin borrarlo. Cuerpo `{ "activo": false }`; solo se admite `false`. Si no hay logo activo de ese tipo, no cambia nada. **Response 200:** mismo shape que GET.
 
 | Status / `codigo` | Cuándo |
 |---|---|
-| 400 `ValidationProblemDetails` | `tipo` no es un tipo de logo, o `activo` no es `false` |
+| 400 `ValidationProblemDetails` | `activo` falta o no es `false` |
+| 400 `empresas.tipo_logo_invalido` | `tipo` no es `logo_claro` ni `logo_oscuro` |
 | 403 | Quien llama no es `admin_empresa` (RN-97) |
 
 **Guardar desde la web (design-system.md § Pantalla de configuración):** la pantalla tiene un solo "Guardar cambios". La web llama, en este orden y solo con lo que cambió, a `PUT …/color`, `POST …/logos` (uno por logo nuevo) y `PATCH …/logos/{tipo}/estado` (uno por logo quitado). Si una llamada falla, las anteriores quedan guardadas y la web ofrece reintentar el resto. Los colores sugeridos del logo los calcula la web y no llegan al servidor.

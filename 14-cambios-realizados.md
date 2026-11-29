@@ -10,6 +10,7 @@
 
 | Fecha | Quién | En una frase | Detalle |
 |-------|--------|--------------|---------|
+| 2026-11-29 | Equipo (redactado con Claude Code) | **Color y logo de la empresa implementados (HU-121):** `Empresa.ColorMarca`, tabla `ArchivoEmpresa` y tipos `logo_claro` y `logo_oscuro` (migración `MarcaEmpresa`); cinco rutas bajo `api/empresas/marca` con sus permisos y su auditoría; la web calcula la escala al cargar y la aplica a toda la app, muestra el logo en el menú y tiene la pantalla «Color y logo» con colores sugeridos del logo; 17 pruebas nuevas | [Ver cambio](#cambio-2026-11-29-hu-121-implementada) |
 | 2026-11-29 | Equipo (redactado con Claude Code) | **Diseño de la pantalla «Color y logo» (HU-121):** pantalla de nivel 2 `/empresa/apariencia` desde una card al pie del perfil, en una columna en el orden logo → color → «Así se verá Norvia», con los colores del logo como sugerencia, la versión oscura del logo plegada, un solo «Guardar cambios» y «Volver al tema de Norvia» como fila aparte; el logo reemplaza «Norvia» en el menú; ruta nueva para quitar un logo | [Ver cambio](#cambio-2026-11-29-diseno-color-logo) |
 | 2026-11-29 | Equipo (redactado con Claude Code) | **Color y logo de la empresa (HU-121, D31, RN-97 y RN-98):** historia nueva de M2, Should de E2, para que el Administrador de empresa elija un solo color de marca y suba su logo claro y oscuro; se guarda solo el color (la escala se calcula, por 3FN), el logo usa el modelo de archivos con la tabla nueva `ArchivoEmpresa`, y `12` y `15` se ponen al día con ese modelo (`TipoArchivo`, `Archivo` y sus enlaces): **49 tablas** | [Ver cambio](#cambio-2026-11-29-hu-121) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Lo que vence en el mes implementado (HU-089):** en el panel de avance, el Administrador de empresa y el Responsable SST ven las tareas pendientes o en progreso que vencen en el mes, ordenadas por fecha, con su responsable, su estado y si ya están vencidas, y pueden pasar al mes anterior o al siguiente. Si la empresa está obligada a tener comisión (el mismo cálculo de HU-028), se recuerda que debe reunirse cada mes (art. 24), y en noviembre, que el informe anual se presenta a la Secretaría con copia al IHSS (art. 25.o). Norvia no registra las reuniones ni genera el informe. Un permiso nuevo, sin tablas nuevas, y el índice de tareas por fecha límite que ya definía el modelo | [Ver cambio](#cambio-2026-11-28-hu-089) |
@@ -91,6 +92,104 @@
 | 2026-11-09 | Jonathan | Acceso por **vínculo** por empresa (sin login global); modelo **Persona**; producto **Norvia** | [Ver cambio](#cambio-2026-11-09) |
 
 *(Cada fila nueva se agrega **arriba** de esta tabla.)*
+
+---
+
+## Cambio `2026-11-29-hu-121-implementada` {#cambio-2026-11-29-hu-121-implementada}
+
+| | |
+|---|---|
+| **Quién documentó** | Equipo (redactado con Claude Code) |
+| **Fecha** | 29 de noviembre de 2026 |
+| **Alcance** | Implementación de HU-121 en el código (rama `feature/hu-121`): modelo, API, pruebas y web. En la documentación, `18` pasa a ✅ con la forma real de la respuesta y se corrige una medida en el design system |
+
+### El problema (por qué hubo que cambiar)
+
+1. HU-121 estaba documentada y diseñada, pero el código no tenía dónde guardar el color ni el logo, ni rutas, ni pantalla.
+2. Al implementar apareció un detalle del contrato: `expiraEn` no se puede calcular en la capa de aplicación, porque los minutos de la URL prefirmada son configuración del almacenamiento.
+3. Faltaba un dato que la pantalla sí necesita: el nombre y el tamaño de cada logo.
+
+### Qué se decidió y por qué
+
+| Decisión | Qué significa | Por qué ayuda |
+|----------|---------------|---------------|
+| Un caso de uso por ruta y un armador común | Cinco slices en `Features/Empresas/` (obtener, color, subir logo, quitar logo, restablecer). `ArmadorMarcaEmpresa` arma la respuesta con las URL de los logos, como `ArchivoValidator` en los archivos | Sigue la regla de un repositorio por caso de uso sin repetir cómo se arma la respuesta |
+| Reemplazo del logo dentro de la unidad de trabajo | El logo anterior se marca inactivo en la misma transacción que el nuevo | Si la subida falla, el anterior sigue activo (RN-90) |
+| Validación del logo con `ArchivoValidator` | Recurso `empresa`, formato, tamaño y firma real (RN-88); sin SVG | Las mismas reglas de todos los archivos |
+| Respuesta con nombre y tamaño, sin `expiraEn` | `logoClaro` y `logoOscuro` llevan `archivoId`, `url`, `nombreOriginal` y `tamanoBytes` | La pantalla los muestra; el vencimiento lo resuelve la web pidiendo la marca de nuevo si una imagen falla |
+| Escala calculada en la web | `shared/marca/escala.ts` repite el cálculo de la guía visual y pone la escala sobre `<html>` al cargar la sesión | Solo se guarda el color (D31); la app y la vista previa usan el mismo cálculo |
+| Estado de la marca en la web | `estadoMarca` guarda la marca de la sesión y la aplica; al salir vuelve el tema de Norvia | Al guardar, la app de quien configura cambia en el acto, sin recargar |
+
+### Cómo quedó (resumen)
+
+- **Modelo (migración `MarcaEmpresa`, sin `Sql`):**
+  - `Empresa.ColorMarca` es `char(7)`, con CHECK `^#[0-9A-F]{6}$`;
+  - la tabla `ArchivoEmpresa` tiene PK `(EmpresaId, ArchivoId)`, FK a `Empresa` y FK compuesta a `Archivo`;
+  - el valor `empresa` se suma al CHECK de `TipoArchivo.Recurso`;
+  - el contenido inicial suma los tipos `logo_claro` y `logo_oscuro` (PNG, JPEG o WebP, 1 MB, uno activo).
+- **API:**
+  - `GET api/empresas/marca` lo pueden usar los cuatro roles de empresa;
+  - `PUT …/color`, `POST …/logos`, `PATCH …/logos/{tipo}/estado` y `POST …/restablecimiento` son solo para `admin_empresa`;
+  - cinco filas nuevas en `CatalogoPermisos`;
+  - auditoría con `empresa_color_actualizado`, `empresa_logo_subido`, `empresa_logo_quitado` y `empresa_marca_restablecida`.
+- **Web:**
+  - `shared/marca` reúne la escala, los avisos del color, los colores del logo, la API y el estado;
+  - `MarcoSesion` lee la marca al entrar, y `LayoutSesion` muestra el logo en el menú y en la barra de celular;
+  - la pantalla `/empresa/apariencia` («Color y logo»), solo para el admin, sigue el design system: logo → color → «Así se verá Norvia» → Guardar, con la falla parcial, salir sin guardar y volver al tema;
+  - la card «Color y logo» va al pie del perfil;
+  - la lista de pantallas suma la nueva, y la pantalla de Auditoría traduce los cuatro códigos de acción nuevos.
+- **Documentación:**
+  - en `18`, las rutas de HU-121 pasan a ✅, la respuesta muestra `nombreOriginal` y `tamanoBytes` en lugar de `expiraEn`, y los errores llevan sus códigos reales;
+  - en el design system, la muestra de la card mide 44 px (`--control-height-touch`), porque 40 px no está en la escala.
+
+### Trabajo hecho
+
+- **Pruebas nuevas en el backend** (`Norvia.Tests/Empresas/MarcaEmpresaTests.cs`, 17 casos):
+  - sin personalizar, la marca es el tema de Norvia;
+  - el color se guarda en mayúsculas y queda en la auditoría;
+  - cuatro formatos inválidos responden 400;
+  - un color poco legible se guarda igual (RN-98);
+  - un logo nuevo reemplaza al anterior y lo deja en el historial, con la clave del objeto según RN-89;
+  - los logos claro y oscuro conviven y se puede quitar uno;
+  - quitar con `activo = true` o con un tipo desconocido responde 400;
+  - se rechazan SVG, más de 1 MB, una firma falsa y un tipo de otro recurso;
+  - volver al tema quita el color y los logos sin borrarlos;
+  - el Responsable SST, el colaborador y el encuestado ven la marca, pero cualquier cambio les responde 403;
+  - el staff de plataforma recibe 403;
+  - aislamiento entre empresas (HU-098).
+- **Resultados:**
+  - pasan las 379 pruebas del backend;
+  - la web pasa `tsc`, `lint` y `build`.
+- **Recorrido en el navegador** (base local con la migración aplicada, API y web locales, Chromium sin ventana y la empresa de prueba Maquila Demo). Pasaron los 13 pasos:
+  - la card del perfil abre la pantalla;
+  - al subir un PNG se sugieren sus colores (`#0F766E` y `#1D1D27`);
+  - mientras se edita, la app sigue violeta y solo cambia la vista previa;
+  - al guardar, la app toma el verde azulado y el menú muestra el logo;
+  - un código incompleto muestra el error y deshabilita «Guardar cambios»;
+  - el amarillo muestra los avisos «Tu color es claro» y «se parece a los de avisos o riesgo», y la vista previa se ve en Oscuro;
+  - salir con cambios pide confirmación;
+  - el encuestado ve el color y el logo, y en `/empresa/apariencia` ve «No encontramos lo que buscas»;
+  - en celular, el logo va en la barra superior;
+  - se puede quitar el logo y volver al tema de Norvia;
+  - la auditoría muestra las acciones.
+- **Corregido durante el recorrido:**
+  - al guardar desaparecían los colores sugeridos, porque la web intentaba leer el logo ya guardado y el almacenamiento no lo permite (error de CORS en la consola). Ahora solo se leen imágenes locales y se conservan los colores ya calculados;
+  - el campo del código ocupaba todo el ancho; ahora va en la misma fila que la muestra.
+- **Lo que quedó en la consola:** un solo error, el 404 de `/favicon.ico` en `/login`. Ya existía y no tiene que ver con HU-121.
+- **Pendiente:** aplicar la migración en la base de despliegue.
+
+| HU | Antes | Ahora |
+|---|---|---|
+| HU-121 | Documentada y diseñada, sin código | Implementada en `feature/hu-121`: modelo, API, pruebas y web; contrato ✅ |
+
+### Mapa rápido (archivos oficiales)
+
+| Tema | Archivo |
+|------|---------|
+| Contrato | [18-contratos-api-mvp.md](18-contratos-api-mvp.md#anexo-hu-121) |
+| Pantalla | [design-system.md](design-system.md) § Pantalla de configuración |
+| Diseño | [Cambio 2026-11-29-diseno-color-logo](#cambio-2026-11-29-diseno-color-logo) |
+| Modelo y decisión | [Cambio 2026-11-29-hu-121](#cambio-2026-11-29-hu-121) |
 
 ---
 

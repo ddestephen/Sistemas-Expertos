@@ -1188,7 +1188,7 @@ Decidida el 29-11-2026. Prototipo: <https://claude.ai/artifact/S4nwpjwHxteJQm2ou
 - **Ruta y nivel:** `/empresa/apariencia`, título "Color y logo", nivel 2 con "Volver al perfil de la empresa". No lleva
   ítem en el menú (se usa poco); el menú sigue marcando "Perfil de la empresa".
 - **Entrada:** card "Color y logo" al pie del perfil, después de "Identificación" y "Actividad", con una muestra del color
-  (40 px, `--radius-md`), el código o "Color de Norvia", qué logos hay y el logo a 24 px. Botón secundario
+  (44 px, `--control-height-touch`, `--radius-md`), el código o "Color de Norvia", qué logos hay y el logo a 24 px. Botón secundario
   "Personalizar" (`palette` 16 px). Sin personalización: "Usas el tema de Norvia. Elige el color y el logo de tu empresa."
 - **Solo el Administrador de empresa** ve la card y la pantalla (RN-97). Otro rol que entra por URL ve "No encontramos lo
   que buscas" (§ Estados de pantalla).
