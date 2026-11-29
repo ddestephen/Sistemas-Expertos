@@ -639,7 +639,8 @@ Cómo se ordena cada pantalla y cómo se llega a ella. Decidido el 27-11-2026 (r
   la izquierda para que el título no cambiara de lugar, pero en pantallas anchas dejaba un espacio vacío grande a la
   derecha.)
 - **Celular y tablet:** barra superior de una fila con el botón del menú (`menu` 20 px), la empresa y el rol, y la
-  campana. No queda fija, para no sumarse a la barra de "Volver". El menú se abre en un panel (§ Menú lateral).
+  campana. No queda fija, para no sumarse a la barra de "Volver". El menú se abre en un panel (§ Menú lateral). Si la
+  empresa tiene logo (HU-121), el logo va a 24 px de alto (hasta 120 px de ancho) en lugar del nombre.
 - **La landing con sesión iniciada** lo dice ("Ya entraste a {empresa} como {rol}") y ofrece "Ir a mi inicio" en lugar
   de registrar o iniciar sesión.
 
@@ -682,7 +683,7 @@ Cómo se ordena cada pantalla y cómo se llega a ella. Decidido el 27-11-2026 (r
 | Parte | Decisión |
 |---|---|
 | Contenedor | `--color-bg-surface`, borde derecho `--color-border-default`, alto de la pantalla y fijo al desplazar |
-| Identidad | Arriba, con `--space-4` de padding y borde inferior: "Norvia" (Caption `--color-text-secondary`), la empresa o "Plataforma Norvia" (Cuerpo Semibold, hasta dos líneas) y el rol (Caption). A la derecha, la campana |
+| Identidad | Arriba, con `--space-4` de padding y borde inferior: "Norvia" (Caption `--color-text-secondary`), la empresa o "Plataforma Norvia" (Cuerpo Semibold, hasta dos líneas) y el rol (Caption). A la derecha, la campana. Si la empresa tiene logo (HU-121), el logo reemplaza "Norvia": hasta 32 px de alto y 160 px de ancho, alineado a la izquierda; el nombre sigue escrito |
 | Grupo | Rótulo en Caption Medium `--color-text-tertiary`; `--space-4` entre grupos y `--space-1` entre ítems |
 | Ítem | Ícono de 20 px + nombre (Label); estados de "Ítem de menú" (§ Estados de componentes). Alto `--control-height` (`--control-height-touch` en el panel) |
 | Actual | `aria-current`: `page` en la propia pantalla y `true` en sus pantallas internas. Los dos se ven igual (`--color-bg-selected`, `--color-text-selected`). El ítem actual es el de la ruta más larga que contiene a la pantalla: "/eventos/reportar" marca "Reportar un evento", no "Eventos" |
@@ -1178,10 +1179,80 @@ oscuras, como azul marino o grafito), se avisa con la vista previa en modo oscur
 - En la pantalla de configuración, el mismo cálculo corre en vivo para la vista previa.
 - Las conversiones se resuelven con librerías conocidas (por ejemplo Culori o Color.js).
 
-### Pantalla de configuración (HU-121, a diseñar)
+### Pantalla de configuración: Color y logo (HU-121)
 
-Selector de color o campo hex, carga de logo, **vista previa en vivo**, avisos de ajuste o de
-parecido con los colores de riesgo, y un botón para volver al tema por defecto.
+Decidida el 29-11-2026. Prototipo: <https://claude.ai/artifact/S4nwpjwHxteJQm2ouxuYT1> (privado: para que el equipo lo abra hay que compartirlo).
+
+**Lugar y acceso**
+
+- **Ruta y nivel:** `/empresa/apariencia`, título "Color y logo", nivel 2 con "Volver al perfil de la empresa". No lleva
+  ítem en el menú (se usa poco); el menú sigue marcando "Perfil de la empresa".
+- **Entrada:** card "Color y logo" al pie del perfil, después de "Identificación" y "Actividad", con una muestra del color
+  (40 px, `--radius-md`), el código o "Color de Norvia", qué logos hay y el logo a 24 px. Botón secundario
+  "Personalizar" (`palette` 16 px). Sin personalización: "Usas el tema de Norvia. Elige el color y el logo de tu empresa."
+- **Solo el Administrador de empresa** ve la card y la pantalla (RN-97). Otro rol que entra por URL ve "No encontramos lo
+  que buscas" (§ Estados de pantalla).
+
+**Disposición:** una columna de `--layout-max-width-narrow`, como todo formulario, con `--space-6` entre bloques. El
+orden sigue cómo lo piensa la persona y no cómo se guarda:
+
+| Orden | Bloque | Qué tiene |
+|---|---|---|
+| — | Encabezado | Título 1 "Color y logo" y debajo: "Sube tu logo, elige tu color y revisa cómo se ve antes de guardar. Los avisos y los colores de riesgo no cambian." |
+| 1 | Card "Logo" | Texto: dónde aparece y qué conviene (horizontal, fondo transparente, al menos 320 px de ancho; se muestra a 32 px de alto). Un espacio "Para fondo claro": lienzo de 120 px de alto en blanco con el logo a 32 px, o `image` 20 px y "Sin logo". Debajo, nombre y tamaño en Caption `tabular-nums`, y los links "Cambiar" (`upload`) y "Quitar" (`trash-2`, `--color-action-danger`); sin logo, botón secundario "Subir logo". Al pie, los formatos como en § Adjuntos (chips y "hasta 1 MB", del catálogo) |
+| 1b | Versión oscura (plegada) | Con logo claro, el link "Agregar una versión para fondo oscuro" y el Caption "Solo si tu logo no se lee sobre fondo oscuro. Si no la agregas, se usa la misma." Al abrirlo (o si ya existe), un segundo espacio igual con el lienzo en `--color-neutral-900`, marcado "(opcional)" |
+| 2 | Card "Color de marca" | Texto: "Se usa en botones, enlaces, menú y selección. Elige uno solo." Arriba, **Colores de tu logo** (ver abajo). Debajo, el campo: una muestra de 44 px (`--control-height-touch`, `--radius-md`) que abre la paleta del sistema y un input de código (`#RRGGBB`, en mayúsculas, `tabular-nums`) con la ayuda "Código de 6 caracteres, como #0F766E". Si hay colores sugeridos, el label pasa de "Color" a "Otro color". Debajo del campo, los avisos (`aria-live="polite"`) |
+| 3 | Card "Así se verá Norvia" | Vista previa con su propio modo, elegido con dos radios "Claro" y "Oscuro" a la derecha del título: un menú angosto (logo, empresa y un ítem actual) y una pantalla de ejemplo con botón principal y secundario, input con foco, checkbox marcado y link. Al pie, separada por una línea punteada `--color-border-strong`, la franja "Estos no cambian con tu color": un badge de éxito, las cuatro etiquetas de riesgo y un aviso info. En la vista Oscuro, sin versión oscura se muestra el logo claro |
+| — | Acciones | Caption con `clock` 16 px "Las demás personas lo verán la próxima vez que abran Norvia.", el link "Cancelar" y el botón principal "Guardar cambios", deshabilitado mientras no haya cambios. En celular, a todo el ancho y apilados |
+| — | Fila "Tema de Norvia" | **No es una card.** Debajo de las acciones, separada por un borde superior `--color-border-default`: "Tema de Norvia" (Label), "Quita el color y los logos. Todas las personas verán Norvia con su violeta." (Caption secundario) y el botón secundario "Volver al tema de Norvia" (`rotate-ccw`). Solo aparece si hay algo guardado, porque no se guarda con los demás cambios |
+
+**Colores de tu logo.** Al subir el logo para fondo claro, la web saca sus colores principales: dibuja la imagen en
+pequeño, cuenta los píxeles opacos por grupos de color, descarta el blanco del fondo y los tonos casi iguales, y pone
+primero los que tienen color. Muestra hasta 4 como botones secundarios con una muestra de 16 px y el código; el
+elegido queda con `aria-pressed="true"`, `--color-bg-selected` y borde y texto `--color-text-selected`. **No se aplica
+solo:** la persona elige. Mientras calcula: "Buscando los colores de tu logo…"; sin logo: "Sube tu logo y te sugerimos
+sus colores."; si no encuentra (logo blanco, negro o transparente): "No encontramos colores en tu logo. Elige uno
+abajo." Todo en Caption secundario. Es solo una ayuda del front: no se guarda nada más que el color (D31).
+
+**Avisos del color** (debajo del campo; pueden aparecer varios):
+
+| Cuándo | Tipo | Título | Texto |
+|---|---|---|---|
+| Sin color guardado | — | — | Caption "Usas el tema de Norvia." El campo muestra el violeta |
+| Color claro (botón con texto oscuro) | Info | Tu color es claro | Los botones llevan texto oscuro para que se lean. |
+| Tono medio (se ajusta el 600) | Advertencia | Ajustamos tu color para que sea legible | Los botones usan un tono un poco más oscuro: [muestra y código del elegido] → [muestra y código del usado]. |
+| Parecido a avisos o riesgo | Advertencia | Tu color se parece a los de avisos o riesgo | Revisa en la vista previa que se distinga de ellos. Puedes guardarlo igual. |
+| Botón poco visible en oscuro | Info | En modo oscuro, los botones se distinguen poco del fondo | Revisa la vista previa en Oscuro. Puedes guardarlo igual. |
+| Casi sin intensidad | Info | Norvia se verá en grises | Tu color casi no tiene intensidad, así que sus tonos salen grises. |
+| Código inválido (al salir del campo) | Error del campo | — | Escribe un código de 6 caracteres, como #0F766E. |
+
+Ningún aviso impide guardar (RN-98). Las condiciones son las de "Color exacto" y "Casos especiales".
+
+**Cómo se guarda**
+
+- **Un solo "Guardar cambios"** para el color y los logos. Un logo elegido se ve en la vista previa antes de subirse; al
+  guardar, la web manda el color, sube los logos nuevos y desactiva los quitados (18 § HU-121).
+- **Mientras se edita, solo cambia la vista previa.** El menú, el botón "Guardar cambios" y el resto de la app mantienen lo
+  guardado. Al guardar, la app de quien configura toma el nuevo color y logo; las demás personas, al volver a abrir Norvia.
+- **Éxito:** aviso de éxito arriba de los bloques: "Guardamos el color y el logo" · "Las demás personas los verán la
+  próxima vez que abran Norvia."
+- **Falla una parte:** aviso de error "Guardamos el color, pero no el logo" · "Revisa tu conexión y vuelve a intentarlo."
+  con el botón secundario "Reintentar"; lo elegido no se pierde.
+- **Logo no válido:** aviso de error en la card "Logo": "No se pudo usar «{archivo}»" · "Sube una imagen PNG, JPG o WebP
+  de hasta 1 MB." (formatos y tamaño del catálogo). No cambia lo que había.
+- **Salir sin guardar** ("Volver", "Cancelar" o el menú, con cambios): diálogo de peligro "¿Salir sin guardar el color y
+  el logo?" · "Lo que cambiaste se pierde." · "Salir sin guardar" (§ Diálogo de confirmación).
+- **Volver al tema de Norvia:** diálogo normal, no de peligro (se puede volver a personalizar): "¿Volver al tema de
+  Norvia?" · "Se quitan el color y los logos de {empresa} para todas las personas." · "Volver al tema de Norvia". Al
+  confirmar, aviso de éxito "Volviste al tema de Norvia".
+- **Cargando y error al cargar:** skeleton con la forma de los tres bloques, y "No se pudo cargar el color y el logo" con
+  "Reintentar" (§ Estados de pantalla).
+
+**Dónde se ve el logo** (§ Menú lateral y § Layouts y navegación): en el menú lateral reemplaza la palabra "Norvia" sobre
+el nombre de la empresa, hasta 32 px de alto y 160 px de ancho (`object-fit: contain`, alineado a la izquierda); el nombre
+sigue escrito, porque una persona puede trabajar en varias empresas. En la barra superior de celular va a 24 px de alto
+(hasta 120 px de ancho) en lugar del nombre. En modo oscuro se usa la versión oscura si existe. El texto alternativo es
+el nombre de la empresa.
 
 ### Empresas registradas (plataforma, HU-024)
 
@@ -1207,4 +1278,4 @@ Pantalla `/auditoria` de solo lectura para `admin_empresa` y `responsable_sst` a
 - **Organización en Figma** (paso 2): estructura del archivo y variables.
 - **Breakpoints** exactos de celular / tablet / escritorio.
 - **Modo oscuro:** valores definidos (ver sección); falta revisar todas las pantallas en oscuro antes de lanzarlo, después del primer entregable.
-- **Personalización por empresa:** estrategia y almacenamiento definidos (ver sección); falta diseñar la pantalla de configuración (HU-121, E2).
+- **Personalización por empresa:** estrategia, almacenamiento y pantalla definidos (ver sección; HU-121, E2). Falta implementarla.

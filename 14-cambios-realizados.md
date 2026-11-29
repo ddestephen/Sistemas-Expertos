@@ -10,6 +10,7 @@
 
 | Fecha | Quién | En una frase | Detalle |
 |-------|--------|--------------|---------|
+| 2026-11-29 | Equipo (redactado con Claude Code) | **Diseño de la pantalla «Color y logo» (HU-121):** pantalla de nivel 2 `/empresa/apariencia` desde una card al pie del perfil, en una columna en el orden logo → color → «Así se verá Norvia», con los colores del logo como sugerencia, la versión oscura del logo plegada, un solo «Guardar cambios» y «Volver al tema de Norvia» como fila aparte; el logo reemplaza «Norvia» en el menú; ruta nueva para quitar un logo | [Ver cambio](#cambio-2026-11-29-diseno-color-logo) |
 | 2026-11-29 | Equipo (redactado con Claude Code) | **Color y logo de la empresa (HU-121, D31, RN-97 y RN-98):** historia nueva de M2, Should de E2, para que el Administrador de empresa elija un solo color de marca y suba su logo claro y oscuro; se guarda solo el color (la escala se calcula, por 3FN), el logo usa el modelo de archivos con la tabla nueva `ArchivoEmpresa`, y `12` y `15` se ponen al día con ese modelo (`TipoArchivo`, `Archivo` y sus enlaces): **49 tablas** | [Ver cambio](#cambio-2026-11-29-hu-121) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Lo que vence en el mes implementado (HU-089):** en el panel de avance, el Administrador de empresa y el Responsable SST ven las tareas pendientes o en progreso que vencen en el mes, ordenadas por fecha, con su responsable, su estado y si ya están vencidas, y pueden pasar al mes anterior o al siguiente. Si la empresa está obligada a tener comisión (el mismo cálculo de HU-028), se recuerda que debe reunirse cada mes (art. 24), y en noviembre, que el informe anual se presenta a la Secretaría con copia al IHSS (art. 25.o). Norvia no registra las reuniones ni genera el informe. Un permiso nuevo, sin tablas nuevas, y el índice de tareas por fecha límite que ya definía el modelo | [Ver cambio](#cambio-2026-11-28-hu-089) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Panel de avance implementado (HU-087):** el Administrador de empresa y el Responsable SST ven en una pantalla nueva, debajo de Inicio en el menú, cómo va la gestión de la empresa: los riesgos confirmados por nivel (con la misma evaluación que la matriz), los altos o críticos sin control, los sin evaluar y los que tienen evaluación residual; el avance del plan sin las canceladas, con las vencidas según la misma regla de Mis tareas; los eventos del año por tipo, sin los descartados, con los abiertos y en investigación; y las políticas y procedimientos vigentes y en borrador. Las cifras se calculan al abrir el panel y no muestran datos personales (RN-52). "Vence este mes" queda para HU-089. Un permiso nuevo, sin tablas nuevas | [Ver cambio](#cambio-2026-11-28-hu-087) |
@@ -90,6 +91,74 @@
 | 2026-11-09 | Jonathan | Acceso por **vínculo** por empresa (sin login global); modelo **Persona**; producto **Norvia** | [Ver cambio](#cambio-2026-11-09) |
 
 *(Cada fila nueva se agrega **arriba** de esta tabla.)*
+
+---
+
+## Cambio `2026-11-29-diseno-color-logo` {#cambio-2026-11-29-diseno-color-logo}
+
+| | |
+|---|---|
+| **Quién documentó** | Equipo (redactado con Claude Code) |
+| **Fecha** | 29 de noviembre de 2026 |
+| **Alcance** | Diseño de la pantalla de configuración de HU-121 en `design-system.md` (y su guía visual), con sus efectos en la historia (`10`), el contrato (`18`) y la arquitectura del front (`16`). Solo documentación; el código no cambia |
+
+### El problema (por qué hubo que cambiar)
+
+1. **La pantalla de configuración estaba marcada "a diseñar".** `design-system.md` solo listaba sus piezas (selector de color, carga de logo, vista previa, avisos y botón para volver al tema por defecto), sin decir dónde vive, en qué orden van ni cómo se guarda.
+2. **La primera propuesta se veía apretada.** Ponía cuatro cards en dos columnas a 1280 px, con la vista previa fija a la derecha. Además rompía la regla de que los formularios usan `--layout-max-width-narrow`.
+3. **El orden seguía al sistema y no a la persona.** Primero iba el color y después el logo, aunque quien personaliza casi siempre parte de su logo, y el color de marca ya está en él.
+4. **El contrato no permitía quitar un solo logo.** Solo existía "volver al tema de Norvia", que quita todo.
+
+### Qué se decidió y por qué
+
+| Decisión | Qué significa | Por qué ayuda |
+|----------|---------------|---------------|
+| Nivel 2 desde el perfil | `/empresa/apariencia` ("Color y logo"), desde una card al pie del perfil; sin ítem en el menú; solo el Administrador de empresa | Se usa poco y es parte de la empresa; no suma un destino al menú |
+| Una columna en el orden en que se piensa | Logo → color → "Así se verá Norvia" → Guardar, a 720 px | Más aire, cumple el ancho de formularios, y la vista previa queda como último paso de revisión, junto al botón |
+| Colores sugeridos del logo | Al subir el logo, la web propone hasta 4 de sus colores como botones; no se aplican solos | Elegir el color de marca pasa a ser un clic. No cambia el modelo: se sigue guardando un solo color (D31) |
+| Versión oscura plegada | Solo se ve el logo para fondo claro y un link "Agregar una versión para fondo oscuro" | Casi nadie la necesita y era la mitad de la card |
+| Un solo "Guardar cambios" | Color y logos juntos; mientras se edita solo cambia la vista previa; salir con cambios pide confirmación | Lo que se ve al configurar es lo que se guarda, sin estados a medias en la app |
+| "Volver al tema de Norvia" como fila aparte | Debajo de los botones, no como card, con diálogo normal (no de peligro) | No se guarda con lo demás y se puede deshacer personalizando de nuevo |
+| Logo en el menú | Reemplaza "Norvia" sobre el nombre (hasta 32 px de alto); en celular, 24 px en lugar del nombre; el nombre sigue en el menú lateral | La empresa se reconoce sin perder su nombre, útil para quien trabaja en varias |
+| Quitar un logo | Ruta nueva `PATCH api/empresas/marca/logos/{tipo}/estado` con `{ "activo": false }` | La pantalla deja quitar cada logo sin borrar el archivo (sin borrado físico) |
+
+### Cómo quedó (resumen)
+
+- **`design-system.md`:**
+  - la sección "Pantalla de configuración: Color y logo (HU-121)" reemplaza a la que decía "a diseñar". Incluye el lugar y el acceso, la disposición en una tabla por bloque, los colores sugeridos, la tabla de avisos del color, cómo se guarda (éxito, falla parcial, logo no válido, salir sin guardar, volver al tema, carga y error) y dónde se ve el logo;
+  - el menú lateral (fila "Identidad") y la barra de celular (§ Layouts y navegación) dicen dónde va el logo;
+  - el pendiente de la personalización pasa a "falta implementarla".
+- **Guía visual (`design-system/index.html`):** la anotación "Identidad" del marco menciona el logo.
+- **`10` (HU-121):**
+  - criterios nuevos: los colores sugeridos al subir el logo y quitar cualquiera de los dos logos;
+  - la tarea Front describe el orden, la sugerencia y el guardado único.
+- **`18`:**
+  - la ruta para quitar un logo, en la tabla, en el índice y en el anexo;
+  - el orden de las llamadas al guardar: color, logos nuevos y logos quitados, con reintento si una falla.
+- **`16` §9:** los colores sugeridos se calculan en la web con un `canvas` y no se envían.
+
+### Trabajo hecho
+
+- El prototipo interactivo pasó por tres versiones con el equipo:
+  1. dos columnas;
+  2. una columna;
+  3. el orden por cómo se piensa, con los colores del logo y la versión oscura plegada.
+- La versión 3 es la aprobada: <https://claude.ai/artifact/S4nwpjwHxteJQm2ouxuYT1>. Usa las variables exactas del design system y el mismo cálculo de la escala que la guía visual.
+- El código no cambia en este paso. Para implementarla falta lo pendiente de HU-121, más la fila del permiso `empresa.marca.logo.desactivar` en `CatalogoPermisos`.
+
+| HU | Antes | Ahora |
+|---|---|---|
+| HU-121 | La pantalla de configuración estaba "a diseñar"; no se podía quitar un solo logo | Pantalla diseñada en el design system, con colores sugeridos del logo, criterios ampliados y la ruta para quitar un logo |
+
+### Mapa rápido (archivos oficiales)
+
+| Tema | Archivo |
+|------|---------|
+| Pantalla | [design-system.md](design-system.md) § Personalización por empresa → Pantalla de configuración |
+| Menú y barra con logo | [design-system.md](design-system.md) § Menú lateral y § Layouts y navegación |
+| Historia | [10-historias-usuario.md](10-historias-usuario.md#hu-121--personalizar-el-color-y-el-logo-de-la-empresa) |
+| Contrato | [18-contratos-api-mvp.md](18-contratos-api-mvp.md#anexo-hu-121) |
+| Modelo y decisión | [Cambio 2026-11-29-hu-121](#cambio-2026-11-29-hu-121) |
 
 ---
 

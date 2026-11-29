@@ -455,8 +455,9 @@ Cada historia termina con estos datos:
 - Si el color se parece a los de avisos o de riesgo, se me advierte y la vista previa los muestra juntos. Aun así puedo guardarlo.
 - Los avisos, los colores de riesgo, los textos y los fondos no cambian con el color elegido.
 - Subo un logo para fondo claro y, si quiero, otro para fondo oscuro. Si no hay versión oscura, se usa la clara.
+- Al subir el logo, Norvia me sugiere sus colores principales para elegir uno con un clic; también puedo elegir otro color.
 - Solo se aceptan imágenes en formatos comunes y de tamaño limitado. Cualquier otro archivo se rechaza con un mensaje claro.
-- Un logo nuevo reemplaza al anterior.
+- Un logo nuevo reemplaza al anterior, y puedo quitar cualquiera de los dos.
 - Puedo volver en cualquier momento al tema de Norvia, y el color y los logos dejan de mostrarse.
 - Todas las personas con vínculo activo en la empresa ven el color y el logo al entrar. El inicio de sesión, los correos y las empresas sin personalización siguen con el tema de Norvia.
 - Solo el Administrador de empresa puede cambiarlos, y cada cambio queda en la auditoría.
@@ -1996,7 +1997,7 @@ Para reconocer con rapidez a qué historia pertenece cada sub-issue, usa el tít
 
 - **Título:** `HU-121 Front — Configurar y aplicar el color y el logo de la empresa`
   - **Criterios de aceptación:**
-    - La pantalla de configuración muestra la vista previa en vivo en claro y en oscuro, avisa cuando el color se ajusta o se parece a los de avisos o de riesgo, y permite volver al tema de Norvia.
+    - La pantalla sigue el orden logo, color y vista previa; sugiere los colores del logo, muestra la vista previa en vivo en claro y en oscuro, avisa cuando el color se ajusta o se parece a los de avisos o de riesgo, guarda todo con un solo botón y permite volver al tema de Norvia.
     - Al entrar, la web aplica el color y el logo de la empresa en todas las pantallas sin cambiar los avisos ni los colores de riesgo.
 - **Título:** `HU-121 Back — Guardar el color y los logos de la empresa`
   - **Criterios de aceptación:**

@@ -186,6 +186,7 @@ Los filtros (`?rubroId=`, `?categoriaRiesgoId=`, `?peligroId=`) son opcionales. 
 | GET | `api/empresas/marca` | — | `MarcaEmpresaResponseDto` | `empresa.marca.leer` | `admin_empresa`, `responsable_sst`, `colaborador`, `encuestado` | 🚧 |
 | PUT | `api/empresas/marca/color` | `ActualizarColorMarcaRequestDto` | `MarcaEmpresaResponseDto` | `empresa.marca.color` | `admin_empresa` | 🚧 |
 | POST | `api/empresas/marca/logos` | multipart | `MarcaEmpresaResponseDto` | `empresa.marca.logo` | `admin_empresa` | 🚧 |
+| PATCH | `api/empresas/marca/logos/{tipo}/estado` | `{ "activo": false }` | `MarcaEmpresaResponseDto` | `empresa.marca.logo.desactivar` | `admin_empresa` | 🚧 |
 | POST | `api/empresas/marca/restablecimiento` | — | `MarcaEmpresaResponseDto` | `empresa.marca.restablecer` | `admin_empresa` | 🚧 |
 
 Va aparte del perfil porque lo leen los cuatro roles de empresa (RN-97) y el perfil solo el admin y el Responsable SST. Cuerpos en el [anexo](#anexo-hu-121).
@@ -413,6 +414,7 @@ Cada fila enlaza la sección del anexo con el cuerpo JSON. **Req** = cuerpo de e
 | HU-121 | GET | `/api/empresas/marca` | — | `MarcaEmpresaResponseDto` | Marca |
 | HU-121 | PUT | `/api/empresas/marca/color` | JSON | `MarcaEmpresaResponseDto` | Marca |
 | HU-121 | POST | `/api/empresas/marca/logos` | multipart | `MarcaEmpresaResponseDto` | Marca |
+| HU-121 | PATCH | `/api/empresas/marca/logos/{tipo}/estado` | JSON | `MarcaEmpresaResponseDto` | Marca |
 | HU-121 | POST | `/api/empresas/marca/restablecimiento` | — | `MarcaEmpresaResponseDto` | Marca |
 | HU-020 | POST | `/api/vinculos` | JSON | `CrearVinculoResponseDto` (201) | Vínculos |
 | HU-021 | GET | `/api/vinculos` | — | `VinculoResponseDto[]` | Vínculos |
@@ -1101,6 +1103,17 @@ Todas las rutas toman la empresa del token (RN-06). Cada cambio se registra con 
 | 400 `ValidationProblemDetails` | Falta `tipo` o `archivo`, o `tipo` no es un tipo de logo |
 | 400 | Formato, tamaño o firma real del archivo no permitidos (RN-88) |
 | 403 | Quien llama no es `admin_empresa` (RN-97) |
+
+#### `PATCH /api/empresas/marca/logos/{tipo}/estado`
+
+Quita un solo logo (`tipo` = `logo_claro` o `logo_oscuro`): lo desactiva sin borrarlo. Cuerpo `{ "activo": false }`; solo se admite `false`. **Response 200:** mismo shape que GET.
+
+| Status / `codigo` | Cuándo |
+|---|---|
+| 400 `ValidationProblemDetails` | `tipo` no es un tipo de logo, o `activo` no es `false` |
+| 403 | Quien llama no es `admin_empresa` (RN-97) |
+
+**Guardar desde la web (design-system.md § Pantalla de configuración):** la pantalla tiene un solo "Guardar cambios". La web llama, en este orden y solo con lo que cambió, a `PUT …/color`, `POST …/logos` (uno por logo nuevo) y `PATCH …/logos/{tipo}/estado` (uno por logo quitado). Si una llamada falla, las anteriores quedan guardadas y la web ofrece reintentar el resto. Los colores sugeridos del logo los calcula la web y no llegan al servidor.
 
 #### `POST /api/empresas/marca/restablecimiento`
 
