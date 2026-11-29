@@ -763,6 +763,10 @@ panel cómo va la empresa. Por eso el inicio no enlaza al panel.
   fuente tiene su skeleton con la forma de sus cards, después de ~300 ms.
 - **Error de las cifras:** un solo bloque de error en el lugar de las cuatro cards ("No se pudieron cargar las cifras del
   panel", con "Reintentar"). Vence este mes se sigue viendo, y al revés.
+- **Error de Vence este mes:** dentro de su card, debajo del título y del mes (que siguen funcionando), "No se pudo
+  cargar lo que vence en {mes}", con "Reintentar". Al cambiar de mes, el cuerpo muestra su skeleton y el mes nuevo se
+  anuncia. Una tarea sin responsable dice "Sin responsable" en `--color-text-tertiary`, y la fecha va sin año ("30
+  nov"), porque el año ya está en el mes de la card.
 - **Card sin datos:** se reduce a su cifra en 0 y una línea con `circle-check` ("No se reportaron eventos en {año}.").
 - **Empresa sin ningún dato:** un solo estado vacío (§ Estados de pantalla): ícono `gauge` 32 px, "Todavía no hay datos
   para el panel", "Cuando identifiques riesgos, armes el plan o se reporten eventos, aquí verás cómo va la empresa." y

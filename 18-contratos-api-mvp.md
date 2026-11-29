@@ -341,7 +341,7 @@ Cifras de la empresa calculadas al pedirlas, sin tablas propias (RN-52). Solo le
 | HU | Método | Ruta | Request | Response | Permiso | Roles | Estado |
 |---|---|---|---|---|---|---|---|
 | HU-087 | GET | `api/panel` | — | `PanelResponseDto` | `panel.ver` | `admin_empresa`, `responsable_sst` | ✅ |
-| HU-089 | GET | `api/panel/vencimientos` | `?mes=yyyy-MM` | `VencimientosMesResponseDto` | `panel.vencimientos` | `admin_empresa`, `responsable_sst` | 🚧 |
+| HU-089 | GET | `api/panel/vencimientos` | `?mes=yyyy-MM` | `VencimientosMesResponseDto` | `panel.vencimientos` | `admin_empresa`, `responsable_sst` | ✅ |
 
 ---
 
@@ -2657,7 +2657,7 @@ Cada elemento de `documentos` tiene la misma forma que `DocumentoVigenteResponse
 
 **Errores:** 401 · 403 (`colaborador` / `encuestado`).
 
-### M12 — Panel de avance (HU-087, HU-089) — 🚧 {#anexo-panel}
+### M12 — Panel de avance (HU-087, HU-089) — ✅ {#anexo-panel}
 
 #### `GET /api/panel` (HU-087) — ✅
 
@@ -2701,7 +2701,7 @@ Las cifras se calculan al pedirlas y no se guardan. No incluyen nombres ni datos
 
 **Errores:** 401 · 403 (`colaborador` / `encuestado`).
 
-#### `GET /api/panel/vencimientos?mes=2026-11` (HU-089)
+#### `GET /api/panel/vencimientos?mes=2026-11` (HU-089) — ✅
 
 **Query** — `FiltroVencimientosDto`: `mes` (`yyyy-MM`, opcional; por defecto el mes en curso en hora de Honduras). El validador rechaza otro formato.
 
@@ -2722,7 +2722,7 @@ Las cifras se calculan al pedirlas y no se guardan. No incluyen nombres ni datos
 - **`comisionObligatoria`:** el mismo cálculo de HU-028; es `null` si falta el número de trabajadores.
 - **`recordatorios`:** textos fijos que la web muestra sin que Norvia registre nada. `reunion_mensual_comision` (art. 24) aparece si `comisionObligatoria` es `true`. `informe_anual` (art. 25.o) aparece si `mes` es noviembre.
 
-**Errores:** 400 validación (`mes`) · 401 · 403.
+**Errores:** 400 validación (`errors.Mes`: otro formato, un mes que no existe como `2026-13` o espacios) · 401 · 403 (`colaborador` / `encuestado`).
 
 ---
 

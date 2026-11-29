@@ -10,6 +10,7 @@
 
 | Fecha | Quién | En una frase | Detalle |
 |-------|--------|--------------|---------|
+| 2026-11-28 | Equipo (redactado con Claude Code) | **Lo que vence en el mes implementado (HU-089):** en el panel de avance, el Administrador de empresa y el Responsable SST ven las tareas pendientes o en progreso que vencen en el mes, ordenadas por fecha, con su responsable, su estado y si ya están vencidas, y pueden pasar al mes anterior o al siguiente. Si la empresa está obligada a tener comisión (el mismo cálculo de HU-028), se recuerda que debe reunirse cada mes (art. 24), y en noviembre, que el informe anual se presenta a la Secretaría con copia al IHSS (art. 25.o). Norvia no registra las reuniones ni genera el informe. Un permiso nuevo, sin tablas nuevas, y el índice de tareas por fecha límite que ya definía el modelo | [Ver cambio](#cambio-2026-11-28-hu-089) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Panel de avance implementado (HU-087):** el Administrador de empresa y el Responsable SST ven en una pantalla nueva, debajo de Inicio en el menú, cómo va la gestión de la empresa: los riesgos confirmados por nivel (con la misma evaluación que la matriz), los altos o críticos sin control, los sin evaluar y los que tienen evaluación residual; el avance del plan sin las canceladas, con las vencidas según la misma regla de Mis tareas; los eventos del año por tipo, sin los descartados, con los abiertos y en investigación; y las políticas y procedimientos vigentes y en borrador. Las cifras se calculan al abrir el panel y no muestran datos personales (RN-52). "Vence este mes" queda para HU-089. Un permiso nuevo, sin tablas nuevas | [Ver cambio](#cambio-2026-11-28-hu-087) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Políticas vigentes impresas juntas (HU-076):** el Administrador de empresa y el Responsable SST imprimen o guardan en PDF, en un solo documento, todas las políticas y los procedimientos vigentes: una portada con los datos de la empresa, la fecha de generación y la lista de documentos, y cada documento en una página nueva con su versión, su fecha de aprobación y quién la aprobó. No incluye borradores ni versiones reemplazadas, avisa si no hay documentos vigentes y Norvia no guarda el archivo (RN-51, RN-52). Un permiso nuevo, sin tablas nuevas | [Ver cambio](#cambio-2026-11-28-hu-076) |
 | 2026-11-28 | Equipo (redactado con Claude Code) | **Composición de la comisión implementada (HU-028):** el perfil devuelve cuántos representantes y suplentes exige la Comisión Mixta por cada parte, según el número de trabajadores permanentes (RN-32), calculado sin guardarlo; la web lo muestra debajo de ese número, se actualiza mientras el admin escribe y, al guardar otro número, recuerda comunicar el cambio a la Secretaría de Trabajo (art. 17). Sin tablas, endpoints ni permisos nuevos | [Ver cambio](#cambio-2026-11-28-hu-028) |
@@ -88,6 +89,72 @@
 | 2026-11-09 | Jonathan | Acceso por **vínculo** por empresa (sin login global); modelo **Persona**; producto **Norvia** | [Ver cambio](#cambio-2026-11-09) |
 
 *(Cada fila nueva se agrega **arriba** de esta tabla.)*
+
+---
+
+## Cambio `2026-11-28-hu-089` {#cambio-2026-11-28-hu-089}
+
+| | |
+|---|---|
+| **Quién documentó** | Equipo (redactado con Claude Code) |
+| **Fecha** | 28 de noviembre de 2026 |
+| **Alcance** | `18-contratos-api-mvp.md` (HU-089 pasa a ✅ en § M12, en el anexo y en su endpoint; se detallan los errores de `mes`) y `design-system.md` § Panel de avance (error de la card, tarea sin responsable y fecha sin año). En el código: un endpoint, su permiso, pruebas, la card del panel y una migración que solo crea un índice. No cambian las tablas, las reglas ni las historias |
+
+### El problema (por qué hubo que cambiar)
+
+1. **HU-089 volvió al alcance el mismo día (extras del MVP),** y el panel de HU-087 dejó su lugar reservado: la card "Vence este mes", a todo el ancho entre el plan y los eventos.
+2. **El Responsable SST no veía en un solo lugar lo que vence en un mes.** El plan ordena por prioridad, no por fecha, y no recuerda las obligaciones del reglamento que Norvia no registra: la reunión mensual de la comisión (art. 24) y el informe anual de noviembre (art. 25.o).
+3. **El cálculo de la comisión ya existía (HU-028), pero solo en el perfil.** El panel tenía que usar el mismo, no uno parecido, para que el recordatorio coincida con lo que dice el perfil.
+
+### Qué se decidió y por qué
+
+| Decisión | Qué significa | Por qué ayuda |
+|----------|---------------|---------------|
+| **Otra fuente, aparte de las cifras** | `GET api/panel/vencimientos?mes=yyyy-MM` responde aparte de `GET api/panel`. La card tiene su propia carga y su propio error | Si una falla, la otra se sigue viendo; cambiar de mes no vuelve a calcular las cifras |
+| **El mes es opcional y se valida** | Sin `mes`, es el mes en curso en hora de Honduras. Un mes con otro formato, que no existe (`2026-13`) o con espacios da 400 | La web siempre manda el mes que muestra, y el servidor no adivina |
+| **Solo las tareas abiertas del mes** | Pendientes o en progreso con la fecha límite entre el primer y el último día del mes (el 29 de febrero cuenta en los bisiestos), ordenadas por fecha. "Vencida" es la misma regla de Mis tareas y del panel | Lo completado y lo cancelado ya no vence, y el badge "Vencida" coincide con el del plan |
+| **El mismo cálculo de la comisión** | La tabla del art. 14 pasa a la entidad Empresa, y la usan el perfil (HU-028) y el panel. `comisionObligatoria` es `null` si falta el número de trabajadores | Un módulo no depende de otro, y los dos dicen lo mismo |
+| **Recordatorios fijos** | `reunion_mensual_comision` si la empresa está obligada a tener comisión; `informe_anual` si el mes es noviembre. La web pone el texto | Norvia recuerda la obligación sin registrar reuniones ni generar el informe |
+| **El índice que ya definía el modelo** | `(EmpresaId, FechaLimite)` solo de las tareas pendientes y en progreso ([12](12-modelo-datos.md) §7), con una migración que solo lo crea | La consulta por mes no recorre todas las tareas de la empresa |
+| **Solo el admin y el Responsable SST** | Permiso nuevo `panel.vencimientos`. El colaborador, el encuestado y el staff reciben 403 | Igual que el resto del panel |
+
+### Cómo quedó (resumen)
+
+- **API:** `GET api/panel/vencimientos?mes=` con la respuesta de [18](18-contratos-api-mvp.md#anexo-panel) § M12: el mes, las tareas (fecha, título, estado, si está vencida y el nombre del responsable, o `null`), `comisionObligatoria` y los recordatorios.
+- **Web (`/panel`):** la card "Vence en {mes}" (con el año si no es el actual) a todo el ancho, entre el plan y los eventos:
+  - a la derecha del título, "Mes anterior" y "Mes siguiente" con el mes en el medio, que se anuncia al cambiar; fuera del mes actual, el link "Este mes". En celular, el mes baja debajo del título;
+  - primero los recordatorios: "Reunión de la comisión" (aviso info) y, en noviembre, "Informe anual" (aviso de advertencia), los dos con la aclaración de que Norvia no registra ni genera nada;
+  - después, la tabla con Fecha, Tarea, Responsable y Estado (más "Vencida"). Toda la fila lleva a la tarea, y su "Volver" regresa al panel. En celular, cada fila se apila: la fecha, el título, el responsable y los badges. Sin tareas: "Ninguna tarea vence en {mes}.".
+- **Estados:** la card carga y falla aparte de las cifras ("No se pudo cargar lo que vence en {mes}", con "Reintentar"), y las cifras con error ya no esconden la card. En la empresa sin ningún dato, la card solo aparece si el mes en curso tiene recordatorios.
+
+### Trabajo hecho
+
+- **Pruebas nuevas en el backend** (`Norvia.Tests/Panel/VencimientosMesTests.cs`):
+  - solo las pendientes y en progreso con la fecha dentro del mes, ordenadas por fecha: el primer y el último día de febrero de un bisiesto cuentan, el 31 de enero y el 1 de marzo no; las completadas, las canceladas y las que no tienen fecha tampoco; el responsable sale con su nombre o `null`;
+  - "vencida" sigue la regla de Mis tareas (la que vence hoy todavía no), y sin `mes` responde el mes en curso de Honduras;
+  - los recordatorios: sin el número de trabajadores, con 9, 10 y 1000, en octubre, noviembre y diciembre;
+  - un mes con otro formato da 400 (`2026-13`, `2026-00`, `2026-1`, `26-11`, `2026-11-01`, `2026/11`, `noviembre`, `0000-01`, con espacios);
+  - aislamiento entre empresas (HU-098): cada empresa ve solo sus tareas y su comisión, también el admin;
+  - el colaborador, el encuestado y el staff de plataforma reciben 403.
+
+  Siguen pasando las pruebas de la comisión (HU-028) y del perfil con la tabla ya en la entidad Empresa. Pasan las 362 pruebas del backend.
+- **La web compila, pasa el lint y genera el build.** La web no tiene pruebas automáticas, y la card todavía no se revisó en el navegador.
+
+| HU | Antes | Ahora |
+|---|---|---|
+| HU-089 | Reabierta (E2, Should) y sin construir; el panel le dejaba el lugar y el contrato la marcaba 🚧 | El admin y el Responsable SST ven en `/panel` las tareas que vencen en cada mes y los recordatorios de la comisión y del informe anual; ✅ en el contrato |
+| HU-028 | La tabla del art. 14 estaba en el módulo de empresas | La misma tabla está en la entidad Empresa y la usan el perfil y el panel; el perfil no cambia |
+
+### Mapa rápido (archivos oficiales)
+
+| Tema | Archivo |
+|------|---------|
+| Historia y sub-issues | [10-historias-usuario.md](10-historias-usuario.md#hu-089--ver-las-obligaciones-del-mes) |
+| Reglas y reglamento | [07-reglas-negocio.md](07-reglas-negocio.md) RN-32, RN-52 · [06-marco-normativo.md](06-marco-normativo.md) arts. 24 y 25.o |
+| Contrato | [18-contratos-api-mvp.md](18-contratos-api-mvp.md#anexo-panel) § M12 |
+| Índice de tareas por fecha | [12-modelo-datos.md](12-modelo-datos.md) §7 |
+| Diseño de la card | [design-system.md](design-system.md) § Panel de avance |
+| Panel de avance (HU-087) | [Cambio 2026-11-28-hu-087](#cambio-2026-11-28-hu-087) |
 
 ---
 
