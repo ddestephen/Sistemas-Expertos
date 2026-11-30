@@ -959,9 +959,9 @@ a.pend-fila:hover { background: var(--color-bg-subtle); }
 .landing-demo-barra { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-2) var(--space-4); background: var(--color-bg-surface); border-bottom: var(--border-width) solid var(--color-border-default); }
 .landing-demo-barra > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .landing-demo-barra .btn { flex: none; }
-.landing-demo-portada { display: grid; gap: var(--space-4); padding: var(--space-8) var(--space-6); }
+.landing-demo-portada { display: grid; justify-items: center; gap: var(--space-4); padding: var(--space-8) var(--space-6); text-align: center; }
 .t-portada { font-size: var(--font-size-3xl); line-height: 48px; font-weight: var(--font-weight-semibold); letter-spacing: -0.02em; }
-.landing-demo-acciones { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.landing-demo-acciones { display: flex; gap: var(--space-3); flex-wrap: wrap; justify-content: center; }
 
 /* Panel de avance (HU-087, HU-089) */
 .panel-demo { max-width: 640px; }

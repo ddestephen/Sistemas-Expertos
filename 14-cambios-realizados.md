@@ -10,6 +10,7 @@
 
 | Fecha | Quién | En una frase | Detalle |
 |-------|--------|--------------|---------|
+| 2026-11-30 | Equipo (redactado con Claude Code) | **Landing, versión 5:** portada centrada al estilo de Slack con la ventana de la app debajo, sellos tipográficos en lugar de íconos, "Cómo funciona" en cinco cards que se expanden, el reglamento en una franja de la marca, capturas reales de la app para cada rol, preguntas frecuentes a la izquierda, secciones más altas y animaciones; sale la sección del problema | [Ver cambio](#cambio-2026-11-30-landing-v5) |
 | 2026-11-29 | Jesús Zepeda | **Sincronización del modelo de datos y diagramas con EF Core (`53 tablas`):** auditoría completa de `NorviaDbContextModelSnapshot.cs` (`development`, incluyendo `HU-121`); se documentan las 4 tablas omitidas (`PlantillaCorreo`, `TipoDocumentoIdentidad`, `TipoRespuestaPregunta`, `EncuestaSeccion`), se corrigen tipos/FKs/índices (`Permiso.Id uuid`, `Persona.TipoDocumentoEspecificacion`, `EncuestaPregunta`, `Notificacion.CorreoProximoIntentoEn`, `Archivo.HashSha256 varchar(64)`, bloques rotos de `Permiso` en `15`), y se regenera [Diagramas.drawio](Diagramas.drawio) con las 2 páginas maestras al día | [Ver cambio](#cambio-2026-11-29-diagramas-y-modelo-53) |
 | 2026-11-29 | Equipo (redactado con Claude Code) | **Color y logo de la empresa implementados (HU-121):** `Empresa.ColorMarca`, tabla `ArchivoEmpresa` y tipos `logo_claro` y `logo_oscuro` (migración `MarcaEmpresa`); cinco rutas bajo `api/empresas/marca` con sus permisos y su auditoría; la web calcula la escala al cargar y la aplica a toda la app, muestra el logo en el menú y tiene la pantalla «Color y logo» con colores sugeridos del logo; 17 pruebas nuevas | [Ver cambio](#cambio-2026-11-29-hu-121-implementada) |
 | 2026-11-29 | Equipo (redactado con Claude Code) | **Diseño de la pantalla «Color y logo» (HU-121):** pantalla de nivel 2 `/empresa/apariencia` desde una card al pie del perfil, en una columna en el orden logo → color → «Así se verá Norvia», con los colores del logo como sugerencia, la versión oscura del logo plegada, un solo «Guardar cambios» y «Volver al tema de Norvia» como fila aparte; el logo reemplaza «Norvia» en el menú; ruta nueva para quitar un logo | [Ver cambio](#cambio-2026-11-29-diseno-color-logo) |
@@ -93,6 +94,68 @@
 | 2026-11-09 | Jonathan | Acceso por **vínculo** por empresa (sin login global); modelo **Persona**; producto **Norvia** | [Ver cambio](#cambio-2026-11-09) |
 
 *(Cada fila nueva se agrega **arriba** de esta tabla.)*
+
+---
+
+## Cambio `2026-11-30-landing-v5` {#cambio-2026-11-30-landing-v5}
+
+| | |
+|---|---|
+| **Quién documentó** | Equipo (redactado con Claude Code) |
+| **Fecha** | 2026-11-30 |
+| **Alcance** | Diseño de la interfaz: la landing. `design-system.md` (§ Tipografía y § Landing) y su guía visual. No cambian el layout público ni el resto de la app; los textos de la versión 3 se conservan salvo lo que se indica abajo. |
+
+### El problema (por qué hubo que cambiar)
+
+1. **La versión 4 era prolija pero genérica:** parecía una plantilla, con íconos en cuadros, todo de a tres y checks verdes decorativos.
+2. **Las secciones ocupaban poco espacio en pantalla** y no tenían personalidad: nada se movía ni respondía al usuario.
+3. **La sección del problema** ("La seguridad de tu empresa no cabe en un archivador") repetía lo que ya decían las demás.
+
+### Qué se decidió y por qué
+
+| Decisión | Qué significa | Por qué ayuda |
+|----------|---------------|---------------|
+| Portada como la de Slack | Título centrado en 56 px, una línea, dos botones, "Pensado para cumplir" y, debajo, la ventana de la app con un marco de la marca | La portada se ve como un producto y la app queda en primer plano |
+| Sellos tipográficos | El acuerdo e ISO 45001 como marcas de texto, sin íconos | Reemplazan la franja de respaldo con íconos genéricos |
+| Cinco cards en "Cómo funciona" | Dos filas (3 + 2); al pasar el cursor (o tocar, en celular) una crece y muestra la frase y un detalle nuevo | El proceso se explora en lugar de leerse de corrido |
+| Reglamento en la franja de la marca | El código STSS‑053‑04 en grande y los tres requisitos numerados | El argumento legal pasa a ser el momento fuerte de la página; sin íconos y sin la nota de ISO 45001 |
+| Capturas reales por rol | "Cada quien ve lo que le corresponde" (antes "lo que le toca"): matriz de riesgos, personas y una encuesta en el teléfono; la lista sin checks | Se muestra la app de verdad |
+| Preguntas a la izquierda | Título en la columna izquierda y las preguntas a la derecha | Lo pidió el equipo; dos columnas evitan el espacio vacío |
+| Excepción de la marca | Variables `--color-landing-*`: en la landing, la marca puede ser superficie (material comercial) | La regla "el violeta es acción" sigue valiendo en la app |
+| Animaciones | Entrada de la portada, subrayado, ventana que se endereza, cards que se expanden y bloques que aparecen al desplazar; todo quieto con reducción de movimiento | Personalidad sin romper la accesibilidad |
+
+### Cómo quedó (resumen)
+
+`design-system.md` suma `--font-size-4xl` (56 px), el estilo "Título de landing" (40/48) y reescribe § Landing con la versión 5, sus variables y sus animaciones. La guía visual muestra la portada centrada.
+
+### Qué hizo el equipo en la práctica
+
+- Pidió el rediseño con referencias (la portada y las novedades de Slack, y unas cards que se expanden al tocarlas).
+- Implementación en la rama `rediseño-landing` del repositorio de código, revisada en el navegador en escritorio, celular y modo oscuro.
+- Ajustes tras verla, el mismo día: "Pensado para cumplir" más grande y solo con los sellos del acuerdo y la ISO; apertura de las cards más suave (la card se desplaza en un segundo y frena despacio hasta su ancho final, el detalle aparece al final y el título ya no cambia de tamaño; antes la card saltaba de golpe porque la animación de aparecer anulaba la del ancho); sin la frase "El ciclo se repite…"; capturas de la matriz y de Personas enteras en lugar de recortadas; cierre sin recuadro blanco.
+- Después, las cards de "Cómo funciona" pasan a abrirse al pasar el cursor (en celular, al tocarlas), y en escritorio cada fila tiene un alto fijo para que la card solo crezca a lo ancho.
+- "Ver cómo funciona" pierde la flecha, y ese botón y los enlaces de la barra y del pie suben o bajan deslizándose hasta su sección.
+
+### Antes y ahora
+
+| Parte | Antes | Ahora |
+|-------|-------|-------|
+| Portada | Texto a la izquierda y la app a la derecha, título de 40 px | Todo centrado, título de 56 px, la app debajo |
+| Respaldo | Franja con cuatro íconos en cuadros | Dos sellos tipográficos (acuerdo e ISO) dentro de la portada |
+| El problema | Tres tarjetas con íconos | Sale |
+| Cómo funciona | Cinco pasos unidos por una línea | Cinco cards que se expanden |
+| Qué cubre | Texto y un "sello" con dos íconos, con la nota de ISO 45001 | Franja de la marca con el código y los tres requisitos |
+| Para cada persona | Tres tarjetas con ícono y checks; "lo que le toca" | Tres cards con captura real, sin checks; "lo que le corresponde" |
+| Privacidad | Tres tarjetas con check | Tres garantías en grande separadas por líneas |
+| Preguntas frecuentes | Columna centrada | A la izquierda, en dos columnas |
+| Cierre | Card enmarcada | Sin recuadro |
+
+### Mapa rápido (archivos oficiales)
+
+| Tema | Archivo |
+|------|---------|
+| Estilos Portada y Título de landing | [design-system.md](design-system.md) § Tipografía |
+| Composición, variables y animaciones | [design-system.md](design-system.md) § Landing |
 
 ---
 

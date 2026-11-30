@@ -186,7 +186,8 @@ Los cuatro niveles de RN-16, con nivel = probabilidad × severidad (RN-15). Es e
 | `--font-size-lg` | `20px` |
 | `--font-size-xl` | `24px` |
 | `--font-size-2xl` | `30px` |
-| `--font-size-3xl` | `40px` (solo Portada) |
+| `--font-size-3xl` | `40px` (solo la landing: Portada en tablet y títulos de sección) |
+| `--font-size-4xl` | `56px` (solo Portada en escritorio; agregado el 30-11-2026) |
 
 No se usan bold (700) ni light (300).
 
@@ -196,7 +197,8 @@ Se nombran por función, no por tamaño.
 
 | Estilo | Tamaño / interlineado | Peso | Uso |
 |---|---|---|---|
-| Portada | 40 / 48 | Semibold | Solo el título de la portada de la landing (Título 1 en celular). Agregado el 28-11-2026 |
+| Portada | 56 / 64 | Semibold | Solo el título de la portada de la landing: 56/64 desde 1024 px, 40/48 en tablet y Display (30/36) en celular. Agregado el 28-11-2026; 56 px desde el 30-11-2026 |
+| Título de landing | 40 / 48 | Semibold | Títulos de sección de la landing (30/36 en tablet, 24/32 en celular). 30-11-2026 |
 | Display | 30 / 36 | Semibold | KPIs grandes |
 | Título 1 | 24 / 32 | Semibold | Título de página (20/28 en celular) |
 | Título 2 | 20 / 28 | Semibold | Secciones |
@@ -795,27 +797,53 @@ Cuántos representantes exige la Comisión Mixta según el número de trabajador
 
 ### Landing
 
-La página pública de `/`: explica qué problema resuelve Norvia, cómo funciona y qué cubre del reglamento, para que una
-empresa decida registrarse. Textos aprobados en la versión 3; composición rehecha en la versión 4 (28-11-2026), porque la
-anterior no transmitía profesionalismo ni confianza. Es la única pantalla pública que no usa la barra del layout público.
+La página pública de `/`: explica qué hace Norvia, cómo funciona, qué cubre del reglamento y qué ve cada persona, para
+que una empresa decida registrarse. Textos aprobados en la versión 3. Composición de la **versión 5 (30-11-2026)**:
+portada al estilo de Slack, secciones más altas, sin íconos genéricos ni checks y con animaciones. Es la única pantalla
+pública que no usa la barra del layout público.
+
+**Excepciones de la landing** (material comercial; no se usan en la app):
+
+- **La marca puede ser superficie,** no solo acción: marco de la ventana de la app, franja del reglamento y card abierta
+  de "Cómo funciona". Variables propias, que no se personalizan por empresa:
+
+| Variable | Claro | Oscuro | Uso |
+|---|---|---|---|
+| `--color-landing-marco` | `var(--color-brand-900)` | `var(--color-brand-950)` | Marco de la ventana, franja del reglamento, card abierta |
+| `--color-landing-acento` | `var(--color-brand-300)` | igual | Números, etiquetas y textos de apoyo sobre el marco |
+| `--color-landing-halo` | `var(--color-brand-50)` | `var(--color-brand-950)` | Halo detrás de la ventana y fondo de las capturas |
+| `--color-landing-trazo` | `var(--color-brand-500)` | `var(--color-brand-400)` | Subrayado a mano del título |
+| `--ease-landing` | `cubic-bezier(0.2, 0.8, 0.2, 1)` | | Animaciones de entrada de la landing |
+| `--ease-landing-suave` | `cubic-bezier(0.22, 1, 0.36, 1)` | | Apertura de las cards de "Cómo funciona": arranca rápido y frena despacio hasta el ancho final |
+
+- **Animaciones:** entrada escalonada de la portada (fundido y 24 px hacia arriba, 800 ms), subrayado que se dibuja,
+  filas de lo pendiente que llegan una por una, ventana que llega inclinada y se endereza al desplazar (solo en
+  navegadores con `animation-timeline`), y cada bloque que aparece al entrar en pantalla (700 ms, escalonado de a
+  90 ms). Con reducción de movimiento, todo se ve quieto desde el principio.
+- **Secciones más altas:** `--space-16` arriba y abajo en celular y `--space-16` × 2 desde 1024 px.
 
 | Parte | Decisión |
 |---|---|
-| Barra | La misma altura y fondo que la barra pública: "Norvia" (Título 2, lleva a `/`), enlaces a las secciones en Label `--color-text-secondary` (desde 1024 px), y a la derecha "Iniciar sesión" (secundario) y "Registrar mi empresa" (principal, desde 640 px). Con sesión, solo "Ir a mi inicio" (secundario) |
-| Portada | Fondo `--color-bg-surface`. Título en **Portada** (40/48; Título 1 en celular), una línea en Cuerpo grande secundario y dos botones: "Registrar mi empresa" (principal) y "Ver cómo funciona" (secundario). A la derecha, la vista de la app real: el menú y el inicio con lo pendiente (§ Inicio), con `--radius-xl` y `--shadow-3`. El color de riesgo queda solo en su etiqueta; no hay mapa de calor en la portada |
-| Franja de respaldo | Bajo la portada, cuatro elementos con ícono en cuadro neutro: "Acuerdo STSS-053-04 · Reglamento hondureño", "ISO 45001 · Prepara a tu empresa", "Respuestas anónimas · Sin nombre de quién responde", "Cada empresa ve lo suyo · Datos separados" |
-| Ícono de tarjeta | Ícono de 20 px en un cuadro de 40 px (`--space-8` + `--space-2`) con `--color-bg-subtle`, borde `--color-border-default` y `--radius-lg` |
-| Títulos de sección | Título 1 (24/32), centrados, sin etiquetas encima; el texto de apoyo centrado debajo |
-| Secciones | El problema (tres tarjetas), cómo funciona (cinco pasos con número en círculo de 40 px unidos por una línea `--color-border-strong`: horizontal en escritorio, vertical en celular), qué cubre (texto a la izquierda y un "sello" con las dos normas a la derecha), para cada persona (tres tarjetas con `circle-check`), privacidad (texto y tres garantías en tarjetas) y preguntas frecuentes |
-| Preguntas frecuentes | Columna de `--layout-max-width-narrow` centrada, separadas por líneas `--color-border-default`, sin cards |
-| Franjas | Las secciones alternan `--color-bg-canvas` y `--color-bg-surface` (con borde arriba y abajo), de borde a borde; el contenido en `--layout-max-width`. `--space-16` arriba y abajo (`--space-12` en celular) |
-| Cierre | Card enmarcada (`--radius-xl`, `--shadow-1`) con Display (Título 1 en celular), "Registrar mi empresa" (principal) e "Iniciar sesión" (secundario) |
-| Pie | Fondo `--color-bg-surface` con columnas: la marca y una línea, "Producto" (enlaces a las secciones) y "Cuenta" (iniciar sesión y registrar); debajo, "© 2026 Norvia" |
+| Barra | La misma altura y fondo que la barra pública: "Norvia" (Título 2, lleva a `/`), enlaces a las secciones en Label `--color-text-secondary` (desde 1024 px; bajan deslizándose, como "Ver cómo funciona"), y a la derecha "Iniciar sesión" (secundario) y "Registrar mi empresa" (principal, desde 640 px). Con sesión, solo "Ir a mi inicio" (secundario) |
+| Portada | Como la de Slack: todo centrado sobre `--color-bg-surface`. Título en Portada con "demuestra que cumples" subrayado a mano, una línea en Cuerpo grande secundario, "Registrar mi empresa" (principal) y "Ver cómo funciona" (secundario, sin ícono; baja deslizándose hasta la sección, o salta directo con reducción de movimiento). Debajo, "Pensado para cumplir" (20/28 Medium secundario; 16/24 en celular) y los sellos; al final, la ventana de la app, que sigue más allá del pliegue |
+| Sellos | En lugar de íconos, dos sellos tipográficos en `--color-text-secondary` (como una fila de logos), separados por `--space-12`: "Acuerdo / STSS‑053‑04" apilado y "ISO" en caja + "45001", con el número en Título 1. Desde el 30-11-2026 no van los de anonimato ni datos separados |
+| Ventana de la app | Marco `--color-landing-marco` con tres puntos y la pestaña "Inicio · Norvia"; dentro, el menú y el inicio con lo pendiente (§ Inicio). Ancho `--layout-max-width-narrow` × 1,5; halo `--color-landing-halo` detrás de su mitad inferior |
+| Cómo funciona | Cinco cards en dos filas (3 + 2, la segunda centrada), siempre una abierta. Cada card: número grande (40 px, `--color-text-tertiary`), etiqueta en mayúsculas espaciadas, título y "Ver el paso" al pie. En escritorio cada fila tiene un alto fijo (`--space-16` × 6): la abierta solo crece a lo ancho, nunca hacia abajo (1000 ms con `--ease-landing-suave`), se pinta con `--color-landing-marco` y muestra la frase y un detalle, que aparecen cuando la card casi terminó de crecer. El título tiene el mismo tamaño abierta o cerrada. Sin frase del ciclo debajo. Las cerradas van levemente giradas (−0,6° y 0,5°) y se levantan un poco al pasar el cursor, justo antes de abrirse. Trama de puntos y ondas en la esquina. En celular, apiladas; la abierta se despliega hacia abajo. **Con mouse se abren al pasar el cursor** (tras 120 ms, para que cruzar la sección no las abra todas) y queda abierta la última; en pantallas táctiles, al tocarlas, y con teclado, al enfocarlas. Botones con `aria-expanded` |
+| Qué cubre | Franja `--color-landing-marco` a todo el ancho: título y "Norvia te ayuda a cumplir lo que exige el acuerdo STSS‑053‑04." a la izquierda; a la derecha, el código en grande (56 px) con "Acuerdo" y "Reglamento General de Medidas Preventivas". Debajo, los tres requisitos numerados (01–03) con una línea que se dibuja. Sin íconos y sin la nota de ISO 45001 |
+| Cada quien ve lo que le corresponde | Tres cards: arriba, una captura real de la app sobre `--color-landing-halo` (matriz de riesgos, personas y una encuesta en el teléfono), entera a lo ancho y sin recortar a los lados, que se acerca al pasar el cursor; debajo, una píldora con la pantalla, el rol en Título 1 y lo que hace en una lista separada por líneas, sin checks |
+| Privacidad | Texto a la izquierda y las tres garantías en Título 2, separadas por líneas que se dibujan; sin íconos |
+| Preguntas frecuentes | **Alineadas a la izquierda** (pedido del 30-11-2026): el título y una línea en la columna izquierda (fija al desplazar en escritorio) y las preguntas en las dos columnas de la derecha, separadas por líneas, sin cards |
+| Franjas | Portada `--color-bg-surface`, Cómo funciona `--color-bg-canvas`, Qué cubre la marca, Para cada persona y Preguntas `--color-bg-surface`, Privacidad y el cierre `--color-bg-canvas`. Contenido en `--layout-max-width` |
+| Cierre | Sin recuadro (desde el 30-11-2026), centrado sobre `--color-bg-canvas`: Título de landing, una línea, "Registrar mi empresa" (principal) e "Iniciar sesión" (secundario) |
+| Pie | Fondo `--color-bg-surface` con columnas: la marca y una línea, "Producto" (enlaces a las secciones, que bajan deslizándose como los de la barra) y "Cuenta" (iniciar sesión y registrar); debajo, "© 2026 Norvia" |
 | Con sesión iniciada | La portada cambia los botones por el aviso info "Ya entraste a {empresa} como {rol}", el botón principal "Ir a mi inicio" y la nota para entrar a otra empresa. La barra, el cierre y el pie también dicen "Ir a mi inicio" |
 
+- **Sale la sección del problema** ("La seguridad de tu empresa no cabe en un archivador") y la franja de respaldo
+  con íconos: el acuerdo y la ISO pasan a los sellos de la portada, y el anonimato y los datos separados ya están en la sección de privacidad.
 - **Solo promete lo que está en alcance:** sin precios (no hay planes de pago), sin testimonios ni cifras de clientes,
   y solo con lo que el reglamento pide y Norvia cubre.
 - **Un solo botón principal por sección:** la barra, la portada y el cierre son secciones distintas.
+- **Las capturas son de la app real** con los datos de prueba; si una pantalla cambia mucho, se vuelven a tomar.
 
 ### Mis tareas
 
