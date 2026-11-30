@@ -3,9 +3,7 @@
 **Para qué sirve:** este documento proporciona las especificaciones completas en sintaxis **Mermaid** para generar e importar directamente en **draw.io** tanto el **Diagrama Entidad-Relación (Conceptual / Negocio)** como el **Diagrama Relacional (Físico para PostgreSQL)** de la plataforma **Norvia**, con cardinalidades y tipos de datos normalizados en tercera forma normal (3FN).
 
 > [!TIP]
-> **Archivo `.drawio` nativo:** todavía muestra el modelo anterior a la reducción de alcance del 13-11-2026 (53 tablas). Hay que reimportar en él los bloques de este archivo.
->
-> **Archivo `.drawio` nativo disponible:** Si deseas abrir y editar directamente los diagramas vectoriales sin tener que importar los bloques Mermaid uno a uno, dispones del archivo nativo [Diagramas.drawio](Diagramas.drawio) ubicado en esta misma carpeta, el cual incluye las dos páginas ya maquetadas: **Entidad-Relación** y **Relacional**.
+> **Archivo `.drawio` nativo disponible:** El archivo nativo [Diagramas.drawio](Diagramas.drawio) ubicado en esta misma carpeta ya está sincronizado con el modelo vigente de **53 tablas** e incluye dos páginas maquetadas: **Entidad-Relación** y **Relacional**. Puedes abrirlo y editarlo directamente sin tener que importar los bloques Mermaid uno a uno.
 
 ---
 
@@ -40,7 +38,7 @@ Draw.io admite código Mermaid de forma nativa:
 
 # PARTE 1: Diagramas Entidad-Relación (Conceptuales / Negocio)
 
-Estos diagramas muestran las entidades y sus relaciones con verbos y cardinalidades. Son los mismos de la sección 3 de [modelo de datos](12-modelo-datos.md), que es la fuente de verdad. Modelo vigente: **49 tablas**, sin áreas, sin Google, sin comisión, sin equipos ni EPP, sin personas afectadas y sin informes (recorte del 13-11-2026).
+Estos diagramas muestran las entidades y sus relaciones con verbos y cardinalidades. Son los mismos de la sección 3 de [modelo de datos](12-modelo-datos.md), que es la fuente de verdad. Modelo vigente: **53 tablas**, sin áreas, sin Google, sin comisión, sin equipos ni EPP, sin personas afectadas y sin informes (recorte del 13-11-2026).
 
 ## 1.1 Acceso, empresa y catálogos
 
@@ -50,6 +48,7 @@ erDiagram
     Acceso ||--o{ VinculoEmpresa : "autentica"
     Acceso ||--o| StaffPlataforma : "autentica staff"
     Acceso ||--o{ AccesoProveedor : "proveedores vinculados"
+    Acceso |o--o| VerificacionCorreo : "activa cuenta"
     Acceso ||--o{ RefreshToken : "sesiones refresh"
     VinculoEmpresa ||--o{ RefreshToken : "sesión empresa"
     Persona ||--o{ VinculoEmpresa : "tiene"
@@ -68,11 +67,16 @@ erDiagram
     Rubro ||--o{ Empresa : "clasifica"
     Rubro ||--o{ CategoriaRiesgo : "agrupa"
     CategoriaRiesgo ||--o{ PreguntaExploratoria : "contiene"
+    TipoRespuestaPregunta ||--o{ PreguntaExploratoria : "tipifica"
     PreguntaExploratoria ||--o{ OpcionPregunta : "ofrece"
     Peligro |o--o{ PreguntaExploratoria : "detecta"
     Peligro |o--o{ PlantillaTarea : "sugiere"
     Rubro |o--o{ PlantillaDocumento : "aplica a"
+    TipoDocumentoIdentidad {}
+    PlantillaCorreo {}
 ```
+
+*Nota:* `TipoDocumentoIdentidad` y `PlantillaCorreo` se muestran como cajas aisladas porque son catálogos globales sin claves foráneas en la base de datos (`Persona.TipoDocumento` valida los códigos con `CHECK` y el envío de correos consulta `PlantillaCorreo` por `Codigo`).
 
 ---
 
@@ -83,8 +87,13 @@ erDiagram
     Encuesta ||--|{ EncuestaVersion : "versiona"
     EncuestaVersion ||--|{ EncuestaCategoria : "explora"
     CategoriaRiesgo ||--o{ EncuestaCategoria : "elegida en"
+    EncuestaVersion ||--o{ EncuestaSeccion : "organiza en"
     EncuestaVersion ||--|{ EncuestaPregunta : "contiene"
-    PreguntaExploratoria ||--o{ EncuestaPregunta : "copiada en"
+    EncuestaSeccion |o--o{ EncuestaPregunta : "agrupa"
+    CategoriaRiesgo |o--o{ EncuestaPregunta : "clasifica"
+    TipoRespuestaPregunta ||--o{ PreguntaExploratoria : "tipifica"
+    TipoRespuestaPregunta ||--o{ EncuestaPregunta : "tipifica"
+    PreguntaExploratoria |o--o{ EncuestaPregunta : "copiada en"
     EncuestaPregunta ||--o{ EncuestaOpcion : "ofrece"
     Encuesta ||--o{ ParticipacionEncuesta : "registra quién participó"
     VinculoEmpresa ||--o{ ParticipacionEncuesta : "participa"
@@ -159,6 +168,7 @@ erDiagram
     Acceso ||--o{ VinculoEmpresa : "autentica"
     Acceso ||--o| StaffPlataforma : "autentica staff"
     Acceso ||--o{ AccesoProveedor : "proveedores vinculados"
+    Acceso |o--o| VerificacionCorreo : "activa cuenta"
     Acceso ||--o{ RefreshToken : "sesiones refresh"
     VinculoEmpresa ||--o{ RefreshToken : "sesión empresa"
     Persona ||--o{ VinculoEmpresa : "tiene"
@@ -177,15 +187,22 @@ erDiagram
     Rubro ||--o{ Empresa : "clasifica"
     Rubro ||--o{ CategoriaRiesgo : "agrupa"
     CategoriaRiesgo ||--o{ PreguntaExploratoria : "contiene"
+    TipoRespuestaPregunta ||--o{ PreguntaExploratoria : "tipifica"
     PreguntaExploratoria ||--o{ OpcionPregunta : "ofrece"
     Peligro |o--o{ PreguntaExploratoria : "detecta"
     Peligro |o--o{ PlantillaTarea : "sugiere"
     Rubro |o--o{ PlantillaDocumento : "aplica a"
+    TipoDocumentoIdentidad {}
+    PlantillaCorreo {}
     Encuesta ||--|{ EncuestaVersion : "versiona"
     EncuestaVersion ||--|{ EncuestaCategoria : "explora"
     CategoriaRiesgo ||--o{ EncuestaCategoria : "elegida en"
+    EncuestaVersion ||--o{ EncuestaSeccion : "organiza en"
     EncuestaVersion ||--|{ EncuestaPregunta : "contiene"
-    PreguntaExploratoria ||--o{ EncuestaPregunta : "copiada en"
+    EncuestaSeccion |o--o{ EncuestaPregunta : "agrupa"
+    CategoriaRiesgo |o--o{ EncuestaPregunta : "clasifica"
+    TipoRespuestaPregunta ||--o{ EncuestaPregunta : "tipifica"
+    PreguntaExploratoria |o--o{ EncuestaPregunta : "copiada en"
     EncuestaPregunta ||--o{ EncuestaOpcion : "ofrece"
     Encuesta ||--o{ ParticipacionEncuesta : "registra quién participó"
     VinculoEmpresa ||--o{ ParticipacionEncuesta : "participa"
@@ -226,6 +243,8 @@ erDiagram
     VinculoEmpresa ||--o{ Notificacion : "recibe"
 ```
 
+*Nota:* `TipoDocumentoIdentidad` y `PlantillaCorreo` aparecen sin líneas porque son catálogos globales independientes sin claves foráneas en base de datos.
+
 ---
 
 # PARTE 2: Diagramas Relacionales (Físicos para PostgreSQL)
@@ -238,6 +257,7 @@ Estos diagramas se generan a partir del diccionario de datos de [modelo de datos
 erDiagram
     Persona ||--o| Usuario : "PersonaId"
     Acceso ||--o{ AccesoProveedor : "AccesoId"
+    Acceso |o--o| VerificacionCorreo : "AccesoId"
     Acceso ||--o{ RefreshToken : "AccesoId"
     VinculoEmpresa |o--o{ RefreshToken : "VinculoEmpresaId"
     Acceso ||--o| StaffPlataforma : "AccesoId"
@@ -267,6 +287,7 @@ erDiagram
         varchar_80 PrimerApellido "NOT NULL"
         varchar_80 SegundoApellido
         varchar_15 TipoDocumento "valores: dni, pasaporte, otro"
+        varchar_80 TipoDocumentoEspecificacion "cuando TipoDocumento = otro"
         varchar_50 NumeroDocumento
         varchar_30 Telefono
         timestamptz CreadoEn "NOT NULL"
@@ -340,10 +361,7 @@ erDiagram
     }
 
     Permiso {
-        Significado Valor de `Alcance`
-        Operación dentro de un tenant _`EmpresaId` del token `empresa`
-        Operación global _catálogos_ listado de tenants_ suspensión SaaS_ sin datos SST de clientes `plataforma`
-        smallint Id PK
+        uuid Id PK
         varchar_60 Codigo UK "NOT NULL"
         varchar_120 Nombre "NOT NULL"
         varchar_10 Alcance "NOT NULL; valores: empresa, plataforma"
@@ -354,12 +372,12 @@ erDiagram
 
     RolPermiso {
         smallint RolId PK, FK "→ Rol"
-        smallint PermisoId PK, FK "→ Permiso"
+        uuid PermisoId PK, FK "→ Permiso"
     }
 
     RolStaffPlataformaPermiso {
         smallint RolStaffPlataformaId PK, FK "→ RolStaffPlataforma"
-        smallint PermisoId PK, FK "→ Permiso"
+        uuid PermisoId PK, FK "→ Permiso"
     }
 
     Empresa {
@@ -424,12 +442,13 @@ erDiagram
 
 ---
 
-## 2.2 Dominio 2: Catálogos Globales de Seguridad y Salud (SST) (8 Tablas)
+## 2.2 Dominio 2: Catálogos Globales de Seguridad y Salud (SST) y Sistema (11 Tablas)
 
 ```mermaid
 erDiagram
     Rubro ||--o{ CategoriaRiesgo : "RubroId"
     CategoriaRiesgo ||--o{ PreguntaExploratoria : "CategoriaRiesgoId"
+    TipoRespuestaPregunta ||--o{ PreguntaExploratoria : "TipoRespuestaPreguntaId"
     Peligro |o--o{ PreguntaExploratoria : "PeligroId"
     PreguntaExploratoria ||--o{ OpcionPregunta : "PreguntaExploratoriaId"
     Peligro |o--o{ PlantillaTarea : "PeligroId"
@@ -463,7 +482,7 @@ erDiagram
         uuid Id PK
         uuid CategoriaRiesgoId FK "NOT NULL; → CategoriaRiesgo"
         varchar_500 Texto "NOT NULL"
-        varchar_25 TipoRespuesta "NOT NULL; valores: respuesta_breve, seleccion_unica, seleccion_multiple"
+        uuid TipoRespuestaPreguntaId FK "NOT NULL; → TipoRespuestaPregunta"
         boolean Obligatoria "NOT NULL"
         smallint Orden "NOT NULL"
         uuid PeligroId FK "→ Peligro"
@@ -509,11 +528,37 @@ erDiagram
         integer MaximoPorRecurso "nulo = sin límite"
         boolean Activo "NOT NULL"
     }
+
+    TipoDocumentoIdentidad {
+        uuid Id PK
+        varchar_15 Codigo UK "NOT NULL; valores: dni, pasaporte, otro"
+        varchar_80 Nombre "NOT NULL"
+    }
+
+    TipoRespuestaPregunta {
+        uuid Id PK
+        varchar_40 Codigo UK "NOT NULL; valores: respuesta_breve, seleccion_unica, seleccion_multiple"
+        varchar_80 Nombre "NOT NULL"
+        varchar_300 InstruccionUi "NOT NULL"
+        boolean RequiereOpciones "NOT NULL"
+        smallint MaxCaracteresRespuesta "500 en respuesta_breve"
+        boolean Activo "NOT NULL"
+    }
+
+    PlantillaCorreo {
+        smallint Id PK
+        varchar_40 Codigo UK "NOT NULL"
+        varchar_80 Nombre "NOT NULL"
+        varchar_300 Descripcion "NOT NULL"
+        varchar_200 Asunto "NOT NULL"
+        text CuerpoHtml "NOT NULL"
+        boolean Activo "NOT NULL"
+    }
 ```
 
 ---
 
-## 2.3 Dominio 3: Encuestas Dinámicas y Matriz de Riesgos (12 Tablas)
+## 2.3 Dominio 3: Encuestas Dinámicas y Matriz de Riesgos (13 Tablas)
 
 ```mermaid
 erDiagram
@@ -525,8 +570,13 @@ erDiagram
     EncuestaVersion ||--o{ EncuestaCategoria : "EmpresaId + EncuestaVersionId"
     CategoriaRiesgo ||--o{ EncuestaCategoria : "CategoriaRiesgoId"
     Empresa ||--o{ EncuestaCategoria : "EmpresaId"
+    Empresa ||--o{ EncuestaSeccion : "EmpresaId"
+    EncuestaVersion ||--o{ EncuestaSeccion : "EmpresaId + EncuestaVersionId"
     Empresa ||--o{ EncuestaPregunta : "EmpresaId"
     EncuestaVersion ||--o{ EncuestaPregunta : "EmpresaId + EncuestaVersionId"
+    EncuestaSeccion |o--o{ EncuestaPregunta : "EncuestaSeccionId"
+    CategoriaRiesgo |o--o{ EncuestaPregunta : "CategoriaRiesgoId"
+    TipoRespuestaPregunta ||--o{ EncuestaPregunta : "TipoRespuestaPreguntaId"
     PreguntaExploratoria |o--o{ EncuestaPregunta : "PreguntaExploratoriaId"
     Peligro |o--o{ EncuestaPregunta : "PeligroId"
     Empresa ||--o{ EncuestaOpcion : "EmpresaId"
@@ -583,13 +633,23 @@ erDiagram
         uuid EmpresaId FK "NOT NULL; → Empresa"
     }
 
+    EncuestaSeccion {
+        uuid Id PK
+        uuid EmpresaId FK "NOT NULL; → Empresa"
+        uuid EncuestaVersionId FK "NOT NULL; FK comp → EncuestaVersion"
+        varchar_200 Titulo "NOT NULL"
+        smallint Orden "NOT NULL"
+    }
+
     EncuestaPregunta {
         uuid Id PK
         uuid EmpresaId FK "NOT NULL; → Empresa"
         uuid EncuestaVersionId FK "NOT NULL; FK comp → EncuestaVersion"
+        uuid EncuestaSeccionId FK "→ EncuestaSeccion"
+        uuid CategoriaRiesgoId FK "→ CategoriaRiesgo"
         uuid PreguntaExploratoriaId FK "→ PreguntaExploratoria"
         varchar_500 Texto "NOT NULL"
-        varchar_25 TipoRespuesta "NOT NULL; valores: respuesta_breve, seleccion_unica, seleccion_multiple"
+        uuid TipoRespuestaPreguntaId FK "NOT NULL; → TipoRespuestaPregunta"
         boolean Obligatoria "NOT NULL"
         uuid PeligroId FK "→ Peligro"
         smallint Orden "NOT NULL"
@@ -622,14 +682,14 @@ erDiagram
         uuid RespuestaEncuestaId PK, FK "FK comp → RespuestaEncuesta"
         uuid EncuestaPreguntaId PK, FK "FK comp → EncuestaPregunta"
         uuid EmpresaId FK "NOT NULL; → Empresa"
-        uuid EncuestaOpcionId
+        uuid EncuestaOpcionId FK "FK comp → EncuestaOpcion"
         text TextoLibre
     }
 
     DetalleRespuestaOpcion {
-        uuid RespuestaEncuestaId PK
-        uuid EncuestaPreguntaId PK
-        uuid EncuestaOpcionId PK
+        uuid RespuestaEncuestaId PK, FK "FK comp → DetalleRespuesta"
+        uuid EncuestaPreguntaId PK, FK "FK comp → DetalleRespuesta / EncuestaOpcion"
+        uuid EncuestaOpcionId PK, FK "FK comp → EncuestaOpcion"
         uuid EmpresaId FK "NOT NULL; → Empresa"
     }
 
@@ -727,7 +787,7 @@ erDiagram
         boolean RequiereEvidencia "NOT NULL"
         uuid PlantillaTareaId FK "→ PlantillaTarea"
         uuid RiesgoEmpresaId FK "FK comp → RiesgoEmpresa"
-        uuid ControlId
+        uuid ControlId FK "FK comp → Control"
         uuid AccidenteId FK "FK comp → Accidente"
         uuid CreadaPorId FK "NOT NULL; FK comp → VinculoEmpresa"
         timestamptz CreadaEn "NOT NULL"
@@ -742,7 +802,7 @@ erDiagram
         varchar_260 NombreOriginal "NOT NULL"
         varchar_100 TipoContenido "NOT NULL"
         bigint TamanoBytes "NOT NULL"
-        char_64 HashSha256 "NOT NULL"
+        varchar_64 HashSha256 "NOT NULL"
         uuid SubidoPorId FK "FK comp → VinculoEmpresa (nulo en evidencias anónimas)"
         timestamptz FechaSubida "NOT NULL"
         boolean Activo "NOT NULL"
@@ -750,31 +810,31 @@ erDiagram
 
     ArchivoTarea {
         uuid EmpresaId PK "NOT NULL; → Empresa"
-        uuid TareaId PK "FK comp → Tarea"
-        uuid ArchivoId PK "FK comp → Archivo"
+        uuid TareaId PK, FK "FK comp → Tarea"
+        uuid ArchivoId PK, FK "FK comp → Archivo"
     }
 
     ArchivoAccidente {
         uuid EmpresaId PK "NOT NULL; → Empresa"
-        uuid AccidenteId PK "FK comp → Accidente"
-        uuid ArchivoId PK "FK comp → Archivo"
+        uuid AccidenteId PK, FK "FK comp → Accidente"
+        uuid ArchivoId PK, FK "FK comp → Archivo"
     }
 
     ArchivoDocumento {
         uuid EmpresaId PK "NOT NULL; → Empresa"
-        uuid DocumentoId PK "FK comp → Documento"
-        uuid ArchivoId PK "FK comp → Archivo"
+        uuid DocumentoId PK, FK "FK comp → Documento"
+        uuid ArchivoId PK, FK "FK comp → Archivo"
     }
 
     ArchivoVinculo {
         uuid EmpresaId PK "NOT NULL; → Empresa"
-        uuid VinculoEmpresaId PK "FK comp → VinculoEmpresa"
-        uuid ArchivoId PK "FK comp → Archivo"
+        uuid VinculoEmpresaId PK, FK "FK comp → VinculoEmpresa"
+        uuid ArchivoId PK, FK "FK comp → Archivo"
     }
 
     ArchivoEmpresa {
-        uuid EmpresaId PK "NOT NULL; → Empresa (el recurso)"
-        uuid ArchivoId PK "FK comp → Archivo"
+        uuid EmpresaId PK, FK "NOT NULL; → Empresa (el recurso)"
+        uuid ArchivoId PK, FK "FK comp → Archivo"
     }
 
     Accidente {
@@ -841,6 +901,7 @@ erDiagram
         timestamptz LeidaEn
         varchar_10 CorreoEstado "NOT NULL; valores: pendiente, en_proceso, enviado, fallido"
         smallint CorreoIntentos "NOT NULL"
+        timestamptz CorreoProximoIntentoEn
         timestamptz CorreoEnviadoEn
         text CorreoUltimoError
     }
@@ -848,14 +909,15 @@ erDiagram
 
 ---
 
-## 2.5 Diagrama Relacional Físico Maestro Completo (49 Tablas)
+## 2.5 Diagrama Relacional Físico Maestro Completo (53 Tablas)
 
-*(Copia el bloque siguiente si deseas importar las 49 tablas de Norvia con todas sus relaciones foráneas en un solo lienzo de draw.io).*
+*(Copia el bloque siguiente si deseas importar las 53 tablas de Norvia con todas sus relaciones foráneas en un solo lienzo de draw.io).*
 
 ```mermaid
 erDiagram
     Persona ||--o| Usuario : "PersonaId"
     Acceso ||--o{ AccesoProveedor : "AccesoId"
+    Acceso |o--o| VerificacionCorreo : "AccesoId"
     Acceso ||--o{ RefreshToken : "AccesoId"
     VinculoEmpresa |o--o{ RefreshToken : "VinculoEmpresaId"
     Acceso ||--o| StaffPlataforma : "AccesoId"
@@ -879,6 +941,7 @@ erDiagram
     StaffPlataforma |o--o{ RegistroAuditoria : "StaffPlataformaId"
     Rubro ||--o{ CategoriaRiesgo : "RubroId"
     CategoriaRiesgo ||--o{ PreguntaExploratoria : "CategoriaRiesgoId"
+    TipoRespuestaPregunta ||--o{ PreguntaExploratoria : "TipoRespuestaPreguntaId"
     Peligro |o--o{ PreguntaExploratoria : "PeligroId"
     PreguntaExploratoria ||--o{ OpcionPregunta : "PreguntaExploratoriaId"
     Peligro |o--o{ PlantillaTarea : "PeligroId"
@@ -891,8 +954,13 @@ erDiagram
     EncuestaVersion ||--o{ EncuestaCategoria : "EmpresaId + EncuestaVersionId"
     CategoriaRiesgo ||--o{ EncuestaCategoria : "CategoriaRiesgoId"
     Empresa ||--o{ EncuestaCategoria : "EmpresaId"
+    Empresa ||--o{ EncuestaSeccion : "EmpresaId"
+    EncuestaVersion ||--o{ EncuestaSeccion : "EmpresaId + EncuestaVersionId"
     Empresa ||--o{ EncuestaPregunta : "EmpresaId"
     EncuestaVersion ||--o{ EncuestaPregunta : "EmpresaId + EncuestaVersionId"
+    EncuestaSeccion |o--o{ EncuestaPregunta : "EncuestaSeccionId"
+    CategoriaRiesgo |o--o{ EncuestaPregunta : "CategoriaRiesgoId"
+    TipoRespuestaPregunta ||--o{ EncuestaPregunta : "TipoRespuestaPreguntaId"
     PreguntaExploratoria |o--o{ EncuestaPregunta : "PreguntaExploratoriaId"
     Peligro |o--o{ EncuestaPregunta : "PeligroId"
     Empresa ||--o{ EncuestaOpcion : "EmpresaId"
@@ -965,6 +1033,7 @@ erDiagram
         varchar_80 PrimerApellido "NOT NULL"
         varchar_80 SegundoApellido
         varchar_15 TipoDocumento "valores: dni, pasaporte, otro"
+        varchar_80 TipoDocumentoEspecificacion "cuando TipoDocumento = otro"
         varchar_50 NumeroDocumento
         varchar_30 Telefono
         timestamptz CreadoEn "NOT NULL"
@@ -1038,10 +1107,7 @@ erDiagram
     }
 
     Permiso {
-        Significado Valor de `Alcance`
-        Operación dentro de un tenant _`EmpresaId` del token `empresa`
-        Operación global _catálogos_ listado de tenants_ suspensión SaaS_ sin datos SST de clientes `plataforma`
-        smallint Id PK
+        uuid Id PK
         varchar_60 Codigo UK "NOT NULL"
         varchar_120 Nombre "NOT NULL"
         varchar_10 Alcance "NOT NULL; valores: empresa, plataforma"
@@ -1052,12 +1118,12 @@ erDiagram
 
     RolPermiso {
         smallint RolId PK, FK "→ Rol"
-        smallint PermisoId PK, FK "→ Permiso"
+        uuid PermisoId PK, FK "→ Permiso"
     }
 
     RolStaffPlataformaPermiso {
         smallint RolStaffPlataformaId PK, FK "→ RolStaffPlataforma"
-        smallint PermisoId PK, FK "→ Permiso"
+        uuid PermisoId PK, FK "→ Permiso"
     }
 
     Empresa {
@@ -1147,7 +1213,7 @@ erDiagram
         uuid Id PK
         uuid CategoriaRiesgoId FK "NOT NULL; → CategoriaRiesgo"
         varchar_500 Texto "NOT NULL"
-        varchar_25 TipoRespuesta "NOT NULL; valores: respuesta_breve, seleccion_unica, seleccion_multiple"
+        uuid TipoRespuestaPreguntaId FK "NOT NULL; → TipoRespuestaPregunta"
         boolean Obligatoria "NOT NULL"
         smallint Orden "NOT NULL"
         uuid PeligroId FK "→ Peligro"
@@ -1194,6 +1260,32 @@ erDiagram
         boolean Activo "NOT NULL"
     }
 
+    TipoDocumentoIdentidad {
+        uuid Id PK
+        varchar_15 Codigo UK "NOT NULL; valores: dni, pasaporte, otro"
+        varchar_80 Nombre "NOT NULL"
+    }
+
+    TipoRespuestaPregunta {
+        uuid Id PK
+        varchar_40 Codigo UK "NOT NULL; valores: respuesta_breve, seleccion_unica, seleccion_multiple"
+        varchar_80 Nombre "NOT NULL"
+        varchar_300 InstruccionUi "NOT NULL"
+        boolean RequiereOpciones "NOT NULL"
+        smallint MaxCaracteresRespuesta "500 en respuesta_breve"
+        boolean Activo "NOT NULL"
+    }
+
+    PlantillaCorreo {
+        smallint Id PK
+        varchar_40 Codigo UK "NOT NULL"
+        varchar_80 Nombre "NOT NULL"
+        varchar_300 Descripcion "NOT NULL"
+        varchar_200 Asunto "NOT NULL"
+        text CuerpoHtml "NOT NULL"
+        boolean Activo "NOT NULL"
+    }
+
     Encuesta {
         uuid Id PK
         uuid EmpresaId FK "NOT NULL; → Empresa"
@@ -1222,13 +1314,23 @@ erDiagram
         uuid EmpresaId FK "NOT NULL; → Empresa"
     }
 
+    EncuestaSeccion {
+        uuid Id PK
+        uuid EmpresaId FK "NOT NULL; → Empresa"
+        uuid EncuestaVersionId FK "NOT NULL; FK comp → EncuestaVersion"
+        varchar_200 Titulo "NOT NULL"
+        smallint Orden "NOT NULL"
+    }
+
     EncuestaPregunta {
         uuid Id PK
         uuid EmpresaId FK "NOT NULL; → Empresa"
         uuid EncuestaVersionId FK "NOT NULL; FK comp → EncuestaVersion"
+        uuid EncuestaSeccionId FK "→ EncuestaSeccion"
+        uuid CategoriaRiesgoId FK "→ CategoriaRiesgo"
         uuid PreguntaExploratoriaId FK "→ PreguntaExploratoria"
         varchar_500 Texto "NOT NULL"
-        varchar_25 TipoRespuesta "NOT NULL; valores: respuesta_breve, seleccion_unica, seleccion_multiple"
+        uuid TipoRespuestaPreguntaId FK "NOT NULL; → TipoRespuestaPregunta"
         boolean Obligatoria "NOT NULL"
         uuid PeligroId FK "→ Peligro"
         smallint Orden "NOT NULL"
@@ -1261,14 +1363,14 @@ erDiagram
         uuid RespuestaEncuestaId PK, FK "FK comp → RespuestaEncuesta"
         uuid EncuestaPreguntaId PK, FK "FK comp → EncuestaPregunta"
         uuid EmpresaId FK "NOT NULL; → Empresa"
-        uuid EncuestaOpcionId
+        uuid EncuestaOpcionId FK "FK comp → EncuestaOpcion"
         text TextoLibre
     }
 
     DetalleRespuestaOpcion {
-        uuid RespuestaEncuestaId PK
-        uuid EncuestaPreguntaId PK
-        uuid EncuestaOpcionId PK
+        uuid RespuestaEncuestaId PK, FK "FK comp → DetalleRespuesta"
+        uuid EncuestaPreguntaId PK, FK "FK comp → DetalleRespuesta / EncuestaOpcion"
+        uuid EncuestaOpcionId PK, FK "FK comp → EncuestaOpcion"
         uuid EmpresaId FK "NOT NULL; → Empresa"
     }
 
@@ -1321,7 +1423,7 @@ erDiagram
         boolean RequiereEvidencia "NOT NULL"
         uuid PlantillaTareaId FK "→ PlantillaTarea"
         uuid RiesgoEmpresaId FK "FK comp → RiesgoEmpresa"
-        uuid ControlId
+        uuid ControlId FK "FK comp → Control"
         uuid AccidenteId FK "FK comp → Accidente"
         uuid CreadaPorId FK "NOT NULL; FK comp → VinculoEmpresa"
         timestamptz CreadaEn "NOT NULL"
@@ -1336,7 +1438,7 @@ erDiagram
         varchar_260 NombreOriginal "NOT NULL"
         varchar_100 TipoContenido "NOT NULL"
         bigint TamanoBytes "NOT NULL"
-        char_64 HashSha256 "NOT NULL"
+        varchar_64 HashSha256 "NOT NULL"
         uuid SubidoPorId FK "FK comp → VinculoEmpresa (nulo en evidencias anónimas)"
         timestamptz FechaSubida "NOT NULL"
         boolean Activo "NOT NULL"
@@ -1344,31 +1446,31 @@ erDiagram
 
     ArchivoTarea {
         uuid EmpresaId PK "NOT NULL; → Empresa"
-        uuid TareaId PK "FK comp → Tarea"
-        uuid ArchivoId PK "FK comp → Archivo"
+        uuid TareaId PK, FK "FK comp → Tarea"
+        uuid ArchivoId PK, FK "FK comp → Archivo"
     }
 
     ArchivoAccidente {
         uuid EmpresaId PK "NOT NULL; → Empresa"
-        uuid AccidenteId PK "FK comp → Accidente"
-        uuid ArchivoId PK "FK comp → Archivo"
+        uuid AccidenteId PK, FK "FK comp → Accidente"
+        uuid ArchivoId PK, FK "FK comp → Archivo"
     }
 
     ArchivoDocumento {
         uuid EmpresaId PK "NOT NULL; → Empresa"
-        uuid DocumentoId PK "FK comp → Documento"
-        uuid ArchivoId PK "FK comp → Archivo"
+        uuid DocumentoId PK, FK "FK comp → Documento"
+        uuid ArchivoId PK, FK "FK comp → Archivo"
     }
 
     ArchivoVinculo {
         uuid EmpresaId PK "NOT NULL; → Empresa"
-        uuid VinculoEmpresaId PK "FK comp → VinculoEmpresa"
-        uuid ArchivoId PK "FK comp → Archivo"
+        uuid VinculoEmpresaId PK, FK "FK comp → VinculoEmpresa"
+        uuid ArchivoId PK, FK "FK comp → Archivo"
     }
 
     ArchivoEmpresa {
-        uuid EmpresaId PK "NOT NULL; → Empresa (el recurso)"
-        uuid ArchivoId PK "FK comp → Archivo"
+        uuid EmpresaId PK, FK "NOT NULL; → Empresa (el recurso)"
+        uuid ArchivoId PK, FK "FK comp → Archivo"
     }
 
     Accidente {
@@ -1435,6 +1537,7 @@ erDiagram
         timestamptz LeidaEn
         varchar_10 CorreoEstado "NOT NULL; valores: pendiente, en_proceso, enviado, fallido"
         smallint CorreoIntentos "NOT NULL"
+        timestamptz CorreoProximoIntentoEn
         timestamptz CorreoEnviadoEn
         text CorreoUltimoError
     }

@@ -51,6 +51,5 @@ Si una palabra no te resulta conocida, búscala en el [glosario](11-glosario.md)
 
 ## Siguiente paso
 
-1. El [modelo de datos](12-modelo-datos.md) es la propuesta para las historias HU-008 a HU-011 de [historias de usuario](10-historias-usuario.md). El equipo debe revisarlo antes de pasarlo a EF Core.
-2. Seguir el [sprint backlog](13-sprint-backlog.md) para ejecutar las historias prioritarias de la Fase 1 (análisis y gobierno ágil) y Fase 2 (backend transaccional .NET + PostgreSQL).
-3. Reimportar en [Diagramas.drawio](Diagramas.drawio) los bloques Mermaid actualizados de [15-diagramas-drawio.md](15-diagramas-drawio.md): el archivo `.drawio` todavía muestra el modelo anterior a la reducción de alcance (53 tablas).
+1. El [modelo de datos](12-modelo-datos.md) y los [diagramas](Diagramas.drawio) ya reflejan las **53 tablas** implementadas en `development` (incluyendo `HU-121` y las tablas de catálogos y encuestas sincronizadas el 29-11-2026).
+2. Seguir el [sprint backlog](13-sprint-backlog.md) y las pantallas pendientes para completar las entregas del MVP.

@@ -1,4 +1,4 @@
-﻿# Cambios realizados
+# Cambios realizados
 
 **Para qué sirve:** que **cualquier compañero** (o su IA) entienda **qué problema había**, **por qué se cambió**, **cómo quedó** y **qué trabajo hizo quién**, **leyendo solo este archivo**. Los demás `docs/` guardan el texto oficial para implementar; aquí está la historia y el razonamiento.
 
@@ -10,6 +10,7 @@
 
 | Fecha | Quién | En una frase | Detalle |
 |-------|--------|--------------|---------|
+| 2026-11-29 | Jesús Zepeda | **Sincronización del modelo de datos y diagramas con EF Core (`53 tablas`):** auditoría completa de `NorviaDbContextModelSnapshot.cs` (`development`, incluyendo `HU-121`); se documentan las 4 tablas omitidas (`PlantillaCorreo`, `TipoDocumentoIdentidad`, `TipoRespuestaPregunta`, `EncuestaSeccion`), se corrigen tipos/FKs/índices (`Permiso.Id uuid`, `Persona.TipoDocumentoEspecificacion`, `EncuestaPregunta`, `Notificacion.CorreoProximoIntentoEn`, `Archivo.HashSha256 varchar(64)`, bloques rotos de `Permiso` en `15`), y se regenera [Diagramas.drawio](Diagramas.drawio) con las 2 páginas maestras al día | [Ver cambio](#cambio-2026-11-29-diagramas-y-modelo-53) |
 | 2026-11-29 | Equipo (redactado con Claude Code) | **Color y logo de la empresa implementados (HU-121):** `Empresa.ColorMarca`, tabla `ArchivoEmpresa` y tipos `logo_claro` y `logo_oscuro` (migración `MarcaEmpresa`); cinco rutas bajo `api/empresas/marca` con sus permisos y su auditoría; la web calcula la escala al cargar y la aplica a toda la app, muestra el logo en el menú y tiene la pantalla «Color y logo» con colores sugeridos del logo; 17 pruebas nuevas | [Ver cambio](#cambio-2026-11-29-hu-121-implementada) |
 | 2026-11-29 | Equipo (redactado con Claude Code) | **Diseño de la pantalla «Color y logo» (HU-121):** pantalla de nivel 2 `/empresa/apariencia` desde una card al pie del perfil, en una columna en el orden logo → color → «Así se verá Norvia», con los colores del logo como sugerencia, la versión oscura del logo plegada, un solo «Guardar cambios» y «Volver al tema de Norvia» como fila aparte; el logo reemplaza «Norvia» en el menú; ruta nueva para quitar un logo | [Ver cambio](#cambio-2026-11-29-diseno-color-logo) |
 | 2026-11-29 | Equipo (redactado con Claude Code) | **Color y logo de la empresa (HU-121, D31, RN-97 y RN-98):** historia nueva de M2, Should de E2, para que el Administrador de empresa elija un solo color de marca y suba su logo claro y oscuro; se guarda solo el color (la escala se calcula, por 3FN), el logo usa el modelo de archivos con la tabla nueva `ArchivoEmpresa`, y `12` y `15` se ponen al día con ese modelo (`TipoArchivo`, `Archivo` y sus enlaces): **49 tablas** | [Ver cambio](#cambio-2026-11-29-hu-121) |
@@ -92,6 +93,55 @@
 | 2026-11-09 | Jonathan | Acceso por **vínculo** por empresa (sin login global); modelo **Persona**; producto **Norvia** | [Ver cambio](#cambio-2026-11-09) |
 
 *(Cada fila nueva se agrega **arriba** de esta tabla.)*
+
+---
+
+## Cambio `2026-11-29-diagramas-y-modelo-53` {#cambio-2026-11-29-diagramas-y-modelo-53}
+
+| | |
+|---|---|
+| **Quién documentó** | Jesús Zepeda |
+| **Fecha** | 29 de noviembre de 2026 |
+| **Alcance** | Solo documentación (`08`, `09`, `12`, `15`, `Diagramas.drawio`, `README.md` y `14`). No toca código fuente ni `18-contratos-api-mvp.md`; tampoco modifica HUs |
+
+### El problema (por qué hubo que cambiar)
+
+1. **`docs/Diagramas.drawio` seguía desfasado desde el 09-11-2026:** mantenía el modelo anterior al recorte del 13-11-2026 (`Area`, `ConexionGoogle`, `Comision`, `Acta`, `Equipo`, `EPP`, `Informe`, `EventoCalendario`, `PersonaAfectada`), con `47` nodos en *Entidad-Relación* y `53` tablas antiguas en *Relacional*.
+2. **Desfase entre EF Core (`development`, con `HU-121`) y el diccionario/diagramas Markdown (`12`, `15`, `09`):** aunque los documentos indicaban **49 tablas**, el esquema real en `NorviaDbContextModelSnapshot.cs` tenía **53 tablas**: faltaban **4 tablas implementadas** (`PlantillaCorreo`, `TipoDocumentoIdentidad`, `TipoRespuestaPregunta` y `EncuestaSeccion`).
+3. **Diferencias en columnas, tipos, FKs e índices:** `Permiso.Id` y sus FKs ya eran `uuid` (`20261115235102_PermisoIdUuid`), pero `12` y `15` seguían indicando `smallint`; `PreguntaExploratoria` y `EncuestaPregunta` ya usaban `TipoRespuestaPreguntaId` (además de `EncuestaSeccionId` y `CategoriaRiesgoId` en `EncuestaPregunta`) sin `CHECK` fijo en BD; faltaban `Persona.TipoDocumentoEspecificacion` y `Notificacion.CorreoProximoIntentoEn`; `Archivo.HashSha256` se configuró como `varchar(64)` en EF Core (no `char(64)`); faltaba dibujar `Acceso |o--o| VerificacionCorreo`; `12` §7 tenía desfasados los índices de `Tarea` y `Notificacion`; y en `15` §2.1/§2.5 la entidad `Permiso` tenía 3 líneas de prosa Markdown pegadas por error dentro del bloque Mermaid.
+
+### Qué se decidió y por qué
+
+| Decisión | Qué significa | Por qué ayuda |
+|----------|---------------|---------------|
+| Alinear al esquema real de `development` (**53 tablas**) | Documentar exactamente lo que existe en PostgreSQL/EF Core tras `MarcaEmpresa` (HU-121) | Evita discrepancias entre código y documentación antes de nuevas entregas o revisiones |
+| Documentar literalmente la configuración actual | `Archivo.HashSha256` queda documentado como `varchar(64)` y `TipoDocumentoIdentidad` como catálogo independiente sin FK desde `Persona` | Al ser un cambio exclusivamente documental, la verdad escrita coincide 1:1 con las migraciones |
+| Regenerar `Diagramas.drawio` completo manteniendo las 2 páginas | Conserva **Entidad-Relación** (conceptual) y **Relacional** (físico) con los colores pastel por dominio, tipografía `Recursive` y notación *Crow's Foot*, distribuidos en cuadrícula ordenada por dominio | Elimina el archivo obsoleto de noviembre sin perder la estética original ni requerir reimportación manual |
+| Seguir toda la cadena documental | Sincronizar `08`, `09`, `12`, `15`, `Diagramas.drawio`, `README.md` y esta bitácora | Mantiene coherencia entre decisiones, diccionario, diagramas y checklist del repo |
+
+### Cómo quedó (resumen)
+
+- **`08-decisiones-bd.md`:** D8 incorpora `EncuestaSeccion` y categoría/sección por pregunta; D26 detalla el catálogo `TipoRespuestaPregunta`.
+- **`09-entidades.md`:** sube de 49 a **53 entidades activas** incorporando `TipoDocumentoIdentidad`, `TipoRespuestaPregunta`, `PlantillaCorreo` y `EncuestaSeccion`.
+- **`12-modelo-datos.md`:** pasa a **53 tablas**; corrige §2, §3.1 (`Acceso` ↔ `VerificacionCorreo`), §3.2 (encuestas y tipos), §4 (`Persona`, `TipoDocumentoIdentidad`, `Permiso`/`RolPermiso`/`RolStaffPlataformaPermiso` a `uuid`, `TipoRespuestaPregunta`, `PreguntaExploratoria`, `PlantillaCorreo`, `EncuestaSeccion`, `EncuestaPregunta`, `Archivo.HashSha256` a `varchar(64)` y `Notificacion.CorreoProximoIntentoEn`), §5, §7 (`Tarea` y `Notificacion`) y §9 (`RN-68`).
+- **`15-diagramas-drawio.md`:** actualiza conteos (`11` tablas en Dominio 2, `13` en Dominio 3 y `53` en Maestro §2.5), repara los bloques rotos de `Permiso`, incorpora todas las tablas/columnas/relaciones reales, corrige `Tarea.ControlId`, `Archivo.HashSha256` (`varchar_64`) y `Notificacion.CorreoProximoIntentoEn`, y retira el aviso de desfase sobre `Diagramas.drawio`.
+- **`Diagramas.drawio`:** XML regenerado 1:1 desde §1.6 (`53` entidades, `75` relaciones) y §2.5 (`53` tablas con columnas completas, `110` relaciones FKs), agrupado por dominio y libre de superposiciones.
+- **`README.md`:** cierra el pendiente de reimportación de `Diagramas.drawio`.
+
+### Trabajo hecho
+
+- Se contrastó `NorviaDbContextModelSnapshot.cs` (`development`) columna por columna, clave por clave, índice por índice y restricción por restricción contra `12`, `15`, `09`, `08` y `Diagramas.drawio`.
+- Se validó mediante script automático la paridad exacta `53/53` tablas, columnas, nulabilidad, tipos y `110/110` FKs entre `development`, `12`, `15` y `Diagramas.drawio`, así como la validez XML y ausencia de colisiones geométricas en las dos páginas de Draw.io.
+
+### Mapa rápido (archivos oficiales)
+
+| Tema | Archivo |
+|------|---------|
+| Decisiones | [08-decisiones-bd.md](08-decisiones-bd.md) D8, D26 |
+| Entidades | [09-entidades.md](09-entidades.md) |
+| Modelo y diccionario | [12-modelo-datos.md](12-modelo-datos.md) |
+| Especificación Mermaid | [15-diagramas-drawio.md](15-diagramas-drawio.md) |
+| Archivo vectorial nativo | [Diagramas.drawio](Diagramas.drawio) |
 
 ---
 

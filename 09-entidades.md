@@ -17,7 +17,8 @@ El curso exige `EmpresaId` en las tablas transaccionales principales. Aquí se i
 | Tipo | Entidad | Qué guarda | Módulo |
 |---|---|---|---|
 | Raíz | Empresa | Cada empresa cliente: razón social, RTN, dirección, actividad, rubro, trabajadores, estado del tenant y su color de marca (D31) | M1, M2 |
-| Global | Persona | Identidad humana (nombres y documento), sin correo ni contraseña | M1 |
+| Global | Persona | Identidad humana (nombres, teléfono y documento con especificación si es `otro`), sin correo ni contraseña | M1 |
+| Global | TipoDocumentoIdentidad | Catálogo de tipos de documento de identidad (`dni`, `pasaporte`, `otro`) | M1 |
 | Global | Usuario | Registro de persona en la plataforma: `Activo` (sin credenciales; login vía **Acceso**) | M1 |
 | Global | Acceso | Correo (único) y contraseña (opcional si la cuenta usa un proveedor) compartidos por vínculos y/o staff que usen ese correo | M1 |
 | Global | AccesoProveedor | Proveedor de identidad vinculado a un **Acceso** (hoy Microsoft) y el identificador de la cuenta en ese proveedor (D29) | M1 |
@@ -31,11 +32,13 @@ El curso exige `EmpresaId` en las tablas transaccionales principales. Aquí se i
 | Global | RolStaffPlataformaPermiso | Permisos de cada **RolStaffPlataforma** | M1 |
 | Global | Rubro | Los 4 rubros | M2 |
 | Global | CategoriaRiesgo | Categorías de riesgo de cada rubro | M3 |
-| Global | PreguntaExploratoria | Preguntas de cada categoría, con su tipo de respuesta y su peligro asociado | M3 |
+| Global | TipoRespuestaPregunta | Catálogo de tipos de respuesta (`respuesta_breve`, `seleccion_unica`, `seleccion_multiple`), límite de texto e instrucción de UI (D26) | M3 |
+| Global | PreguntaExploratoria | Preguntas de cada categoría, enlazadas a **TipoRespuestaPregunta** y a su peligro asociado | M3 |
 | Global | OpcionPregunta | Opciones de las preguntas de selección, indicando cuál revela exposición | M3 |
 | Global | Peligro | Catálogo de peligros | M3, M4 |
 | Global | PlantillaTarea | Tareas modelo | M4, M5 |
 | Global | PlantillaDocumento | Políticas y procedimientos modelo | M9 |
+| Global | PlantillaCorreo | Plantillas HTML de correos transaccionales (activación, cambio de contraseña, verificación y notificaciones) | M1, M11 |
 | Global | TipoArchivo | Tipos de archivo permitidos: formatos MIME, tamaño máximo, máximo por recurso y recurso al que aplican (`tarea`, `accidente`, `documento`, `vinculo`, `empresa`) | M5, M6, M9, M2 |
 | Con `EmpresaId` | VinculoEmpresa | Persona en la empresa: rol, `AccesoId` y estado del vínculo (credenciales en **Acceso**) | M1 |
 | Con `EmpresaId` | HistorialEstadoVinculo | Cambios de estado del vínculo con motivo | M1 |
@@ -44,7 +47,8 @@ El curso exige `EmpresaId` en las tablas transaccionales principales. Aquí se i
 | Con `EmpresaId` | Encuesta | Cada encuesta propia de Norvia y su estado | M3 |
 | Con `EmpresaId` | EncuestaVersion | Versión editable o publicada de una encuesta | M3 |
 | Con `EmpresaId` | EncuestaCategoria | Categorías elegidas para cada versión de encuesta | M3 |
-| Con `EmpresaId` | EncuestaPregunta | Copia de las preguntas de una versión | M3 |
+| Con `EmpresaId` | EncuestaSeccion | Bloques o títulos de sección dentro de una versión de encuesta | M3 |
+| Con `EmpresaId` | EncuestaPregunta | Copia de las preguntas de una versión, con su tipo (**TipoRespuestaPregunta**), sección y categoría opcionales | M3 |
 | Con `EmpresaId` | EncuestaOpcion | Copia de las opciones enviadas | M3 |
 | Con `EmpresaId` | ParticipacionEncuesta | Qué vínculo ya respondió cada encuesta, sin enlazarlo a su respuesta | M3 |
 | Con `EmpresaId` | RespuestaEncuesta | Cada respuesta recibida, anónima, con la versión contestada | M3 |

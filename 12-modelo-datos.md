@@ -2,9 +2,9 @@
 
 **Para qué sirve:** define todas las tablas de Norvia, sus columnas, relaciones, restricciones e índices. Es la base del diagrama entidad-relación (ERD) que exige el curso y de la implementación con EF Core.
 
-El modelo aplica las [decisiones](08-decisiones-bd.md) D1 a D31 y las [reglas de negocio](07-reglas-negocio.md). Parte de las [entidades candidatas](09-entidades.md) y agrega tablas que el diseño hizo necesarias: OpcionPregunta, EncuestaVersion, EncuestaOpcion, DetalleRespuestaOpcion, ParticipacionEncuesta, Persona, **Acceso**, **AccesoProveedor**, `VinculoEmpresa`, `StaffPlataforma`, **RefreshToken**, historiales de estado, RBAC (`Permiso`, `RolPermiso`, `RolStaffPlataformaPermiso`) y las tablas de enlace de archivos (`ArchivoTarea`, `ArchivoAccidente`, `ArchivoDocumento`, `ArchivoVinculo` y `ArchivoEmpresa`).
+El modelo aplica las [decisiones](08-decisiones-bd.md) D1 a D31 y las [reglas de negocio](07-reglas-negocio.md). Parte de las [entidades candidatas](09-entidades.md) y agrega tablas que el diseño hizo necesarias: OpcionPregunta, TipoRespuestaPregunta, TipoDocumentoIdentidad, PlantillaCorreo, EncuestaVersion, EncuestaSeccion, EncuestaOpcion, DetalleRespuestaOpcion, ParticipacionEncuesta, Persona, **Acceso**, **AccesoProveedor**, `VinculoEmpresa`, `StaffPlataforma`, **RefreshToken**, historiales de estado, RBAC (`Permiso`, `RolPermiso`, `RolStaffPlataformaPermiso`) y las tablas de enlace de archivos (`ArchivoTarea`, `ArchivoAccidente`, `ArchivoDocumento`, `ArchivoVinculo` y `ArchivoEmpresa`).
 
-Tiene **49 tablas**. Tras la reducción de alcance del 13-11-2026 no hay áreas, ni integración con Google, ni tablas de comisión, equipos, EPP, personas afectadas o informes; la lista de tablas retiradas está en [entidades](09-entidades.md#recortadas-13-11-2026).
+Tiene **53 tablas**. Tras la reducción de alcance del 13-11-2026 no hay áreas, ni integración con Google, ni tablas de comisión, equipos, EPP, personas afectadas o informes; la lista de tablas retiradas está en [entidades](09-entidades.md#recortadas-13-11-2026).
 
 ### Nombres de persona (3FN)
 
@@ -58,7 +58,7 @@ Las columnas que terminan en `En`, como `CreadoEn` o `RegistradoEn`, toman la ho
 | Tipo de tabla | Tiene `EmpresaId` | Tablas |
 |---|---|---|
 | Raíz | Es la empresa | Empresa |
-| Global | No | Persona, Usuario, Acceso, AccesoProveedor, VerificacionCorreo, RefreshToken, StaffPlataforma, RolStaffPlataforma, Rol, Permiso, RolPermiso, RolStaffPlataformaPermiso, Rubro, CategoriaRiesgo, PreguntaExploratoria, OpcionPregunta, Peligro, PlantillaTarea, PlantillaDocumento, TipoArchivo |
+| Global | No | Persona, TipoDocumentoIdentidad, Usuario, Acceso, AccesoProveedor, VerificacionCorreo, RefreshToken, StaffPlataforma, RolStaffPlataforma, Rol, Permiso, RolPermiso, RolStaffPlataformaPermiso, Rubro, CategoriaRiesgo, TipoRespuestaPregunta, PreguntaExploratoria, OpcionPregunta, Peligro, PlantillaTarea, PlantillaDocumento, PlantillaCorreo, TipoArchivo |
 | De empresa | Sí, obligatorio | Las demás tablas operativas (incluye VinculoEmpresa y historiales) |
 
 Reglas que cumplen todas las tablas de empresa:
@@ -86,6 +86,7 @@ erDiagram
     Acceso ||--o{ VinculoEmpresa : "autentica"
     Acceso ||--o| StaffPlataforma : "autentica staff"
     Acceso ||--o{ AccesoProveedor : "proveedores vinculados"
+    Acceso |o--o| VerificacionCorreo : "activa cuenta"
     Acceso ||--o{ RefreshToken : "sesiones refresh"
     VinculoEmpresa ||--o{ RefreshToken : "sesión empresa"
     Persona ||--o{ VinculoEmpresa : "tiene"
@@ -110,6 +111,8 @@ erDiagram
     Rubro |o--o{ PlantillaDocumento : "aplica a"
 ```
 
+Los catálogos globales independientes `TipoDocumentoIdentidad` y `PlantillaCorreo` no tienen claves foráneas entrantes ni salientes (`Persona.TipoDocumento` valida los códigos con `CHECK` y las plantillas de correo se leen por `Codigo`).
+
 ### 3.2 Encuestas dinámicas
 
 ```mermaid
@@ -117,8 +120,13 @@ erDiagram
     Encuesta ||--|{ EncuestaVersion : "versiona"
     EncuestaVersion ||--|{ EncuestaCategoria : "explora"
     CategoriaRiesgo ||--o{ EncuestaCategoria : "elegida en"
+    EncuestaVersion ||--o{ EncuestaSeccion : "organiza en"
     EncuestaVersion ||--|{ EncuestaPregunta : "contiene"
-    PreguntaExploratoria ||--o{ EncuestaPregunta : "copiada en"
+    EncuestaSeccion |o--o{ EncuestaPregunta : "agrupa"
+    CategoriaRiesgo |o--o{ EncuestaPregunta : "clasifica"
+    TipoRespuestaPregunta ||--o{ PreguntaExploratoria : "tipifica"
+    TipoRespuestaPregunta ||--o{ EncuestaPregunta : "tipifica"
+    PreguntaExploratoria |o--o{ EncuestaPregunta : "copiada en"
     EncuestaPregunta ||--o{ EncuestaOpcion : "ofrece"
     Encuesta ||--o{ ParticipacionEncuesta : "registra quién participó"
     VinculoEmpresa ||--o{ ParticipacionEncuesta : "participa"
@@ -197,11 +205,22 @@ Identidad humana (D19, D21). Sin correo ni contraseña.
 | PrimerApellido | varchar(80) | No | | |
 | SegundoApellido | varchar(80) | Sí | | |
 | TipoDocumento | varchar(15) | Sí | | `dni`, `pasaporte`, `otro` |
+| TipoDocumentoEspecificacion | varchar(80) | Sí | | Descripción del documento cuando `TipoDocumento = 'otro'` |
 | NumeroDocumento | varchar(50) | Sí | | |
 | Telefono | varchar(30) | Sí | | |
 | CreadoEn | timestamptz | No | | Lo fija el servidor |
 
 **Restricciones:** UQ `(TipoDocumento, NumeroDocumento)` cuando ambos tienen valor.
+
+#### TipoDocumentoIdentidad
+
+Catálogo cerrado de tipos de documento de identidad (semilla en `TiposDocumentoIdentidadSeeder`). Tabla global independiente sin FK directa desde `Persona`, cuyos códigos coinciden con el `CHECK` de `Persona.TipoDocumento`.
+
+| Columna | Tipo | Nulo | Clave | Descripción y restricciones |
+|---|---|---|---|---|
+| Id | uuid | No | PK | |
+| Codigo | varchar(15) | No | UQ | `dni`, `pasaporte`, `otro` |
+| Nombre | varchar(80) | No | | `DNI / identidad`, `Pasaporte`, `Otro` |
 
 #### Usuario
 
@@ -329,7 +348,7 @@ El literal `plataforma` en **`Permiso.Alcance`** no renombra la tabla **`StaffPl
 
 | Columna | Tipo | Nulo | Clave | Descripción y restricciones |
 |---|---|---|---|---|
-| Id | smallint | No | PK | |
+| Id | uuid | No | PK | |
 | Codigo | varchar(60) | No | UQ | Identificador estable |
 | Nombre | varchar(120) | No | | |
 | Alcance | varchar(10) | No | | `empresa` o `plataforma` (CHECK) — ver tabla anterior (D24) |
@@ -344,7 +363,7 @@ Solo permisos con `Alcance = empresa` (RN-63).
 | Columna | Tipo | Nulo | Clave | Descripción y restricciones |
 |---|---|---|---|---|
 | RolId | smallint | No | PK, FK → Rol | |
-| PermisoId | smallint | No | PK, FK → Permiso | |
+| PermisoId | uuid | No | PK, FK → Permiso | |
 
 #### RolStaffPlataformaPermiso
 
@@ -353,7 +372,7 @@ Solo permisos con `Alcance = plataforma` (RN-63). La sesión proviene de **Staff
 | Columna | Tipo | Nulo | Clave | Descripción y restricciones |
 |---|---|---|---|---|
 | RolStaffPlataformaId | smallint | No | PK, FK → RolStaffPlataforma | |
-| PermisoId | smallint | No | PK, FK → Permiso | |
+| PermisoId | uuid | No | PK, FK → Permiso | |
 
 #### Rubro
 
@@ -389,16 +408,30 @@ Categorías de riesgo de cada rubro, como trabajo en alturas o alto voltaje.
 | Clasificacion | varchar(15) | No | | `fisico`, `mecanico`, `electrico`, `quimico`, `biologico`, `ergonomico`, `psicosocial`, `locativo`, `otro` |
 | Activo | boolean | No | | Por defecto `true` |
 
+#### TipoRespuestaPregunta
+
+Catálogo global cerrado de tipos de respuesta de encuesta (D26, RN-68). Define en base de datos la etiqueta visible, la instrucción para el formulario, si exige opciones y el límite de caracteres.
+
+| Columna | Tipo | Nulo | Clave | Descripción y restricciones |
+|---|---|---|---|---|
+| Id | uuid | No | PK | |
+| Codigo | varchar(40) | No | UQ | `respuesta_breve`, `seleccion_unica`, `seleccion_multiple` |
+| Nombre | varchar(80) | No | | Nombre visible |
+| InstruccionUi | varchar(300) | No | | Texto orientador mostrado en el formulario dinámico |
+| RequiereOpciones | boolean | No | | `false` en `respuesta_breve`; `true` en selección |
+| MaxCaracteresRespuesta | smallint | Sí | | `500` para `respuesta_breve`; nulo cuando usa opciones |
+| Activo | boolean | No | | Por defecto `true` |
+
 #### PreguntaExploratoria
 
-Preguntas de cada categoría. El tipo define cómo se muestra y se valida en el formulario dinámico (D26, RN-68). Si la pregunta detecta un peligro, se indica cuál (D7).
+Preguntas de cada categoría. Su tipo (`TipoRespuestaPreguntaId`) define cómo se muestra y se valida en el formulario dinámico (D26, RN-68). Si la pregunta detecta un peligro, se indica cuál (D7).
 
 | Columna | Tipo | Nulo | Clave | Descripción y restricciones |
 |---|---|---|---|---|
 | Id | uuid | No | PK | |
 | CategoriaRiesgoId | uuid | No | FK → CategoriaRiesgo | |
 | Texto | varchar(500) | No | | |
-| TipoRespuesta | varchar(25) | No | | `respuesta_breve`, `seleccion_unica`, `seleccion_multiple` |
+| TipoRespuestaPreguntaId | uuid | No | FK → TipoRespuestaPregunta | Tipo de respuesta (`respuesta_breve`, `seleccion_unica`, `seleccion_multiple`) |
 | Obligatoria | boolean | No | | Por defecto `true` (RN-69) |
 | Orden | smallint | No | | Posición dentro de la categoría |
 | PeligroId | uuid | Sí | FK → Peligro | Peligro que detecta, si aplica |
@@ -407,8 +440,7 @@ Preguntas de cada categoría. El tipo define cómo se muestra y se valida en el 
 **Restricciones:**
 
 - UQ `(CategoriaRiesgoId, Orden)`.
-- CHECK: si `TipoRespuesta = 'respuesta_breve'`, `PeligroId` es nulo, porque una respuesta libre no puede indicar exposición.
-- Las preguntas de selección deben tener opciones en OpcionPregunta; las de respuesta breve no. Lo valida la aplicación.
+- Las preguntas de tipo `respuesta_breve` no indican `PeligroId` ni tienen opciones en `OpcionPregunta`; lo valida la aplicación (el identificador del tipo se resuelve en tiempo de ejecución desde **TipoRespuestaPregunta**).
 
 #### OpcionPregunta
 
@@ -470,6 +502,20 @@ Políticas y procedimientos modelo.
 - **Dato vacío:** si el perfil no tiene el dato, el marcador se reemplaza por `[Completar: <dato>]` (p. ej. `[Completar: dirección]`) y la respuesta de la generación indica cuáles faltan. Se corrige al editar el borrador (HU-071).
 - **Marcador fuera de la lista:** no se reemplaza y queda tal cual en el borrador. La ayuda del editor de plantillas (HU-023) muestra los marcadores válidos.
 - **Plantillas iniciales:** la política de SST (`politica_sst`) y el procedimiento de investigación de accidentes (`procedimiento_investigacion`), para todos los rubros, se cargan con el contenido SST inicial (HU-097), redactadas a partir del reglamento STSS-053-04.
+
+#### PlantillaCorreo
+
+Catálogo global de plantillas HTML para los correos transaccionales (activación de cuentas locales, cambio de contraseña, verificación de registro y notificaciones). Tabla independiente sin FK directas; la aplicación las consulta por `Codigo`.
+
+| Columna | Tipo | Nulo | Clave | Descripción y restricciones |
+|---|---|---|---|---|
+| Id | smallint | No | PK | Identificador fijo asignado por el seeder (`PlantillasCorreoSeeder`) |
+| Codigo | varchar(40) | No | UQ | `activacion_cuenta`, `cambio_contrasena`, `notificacion`, `codigo_verificacion_correo` |
+| Nombre | varchar(80) | No | | Nombre visible |
+| Descripcion | varchar(300) | No | | Cuándo se envía y propósito |
+| Asunto | varchar(200) | No | | Plantilla de asunto con marcadores |
+| CuerpoHtml | text | No | | Plantilla HTML del cuerpo |
+| Activo | boolean | No | | Por defecto `true` |
 
 #### TipoArchivo
 
@@ -642,19 +688,35 @@ Categorías elegidas para cada versión de encuesta. Resuelve la relación mucho
 
 **Restricciones:** PK `(EncuestaVersionId, CategoriaRiesgoId)`. La categoría debe pertenecer al rubro de la empresa (RN-11); lo valida la aplicación.
 
-#### EncuestaPregunta
+#### EncuestaSeccion
 
-Copia de cada pregunta en una versión (RN-12), con su tipo, para que los cambios del catálogo o de la encuesta no alteren respuestas anteriores. El formulario dinámico se arma a partir de esta tabla y de EncuestaOpcion.
+Bloques o títulos de sección opcionales dentro de una versión de encuesta para agrupar las preguntas en el formulario.
 
 | Columna | Tipo | Nulo | Clave | Descripción y restricciones |
 |---|---|---|---|---|
 | Id | uuid | No | PK | |
 | EmpresaId | uuid | No | FK → Empresa | |
 | EncuestaVersionId | uuid | No | FK compuesta → EncuestaVersion | |
+| Titulo | varchar(200) | No | | Título visible del bloque |
+| Orden | smallint | No | | Posición de la sección dentro de la versión |
+
+**Restricciones:** UQ `(EncuestaVersionId, Orden)`, UQ `(EmpresaId, Id)` y UQ `(EncuestaVersionId, Id)`.
+
+#### EncuestaPregunta
+
+Copia de cada pregunta en una versión (RN-12), con su tipo (`TipoRespuestaPreguntaId`), sección y categoría opcionales, para que los cambios del catálogo o de la encuesta no alteren respuestas anteriores. El formulario dinámico se arma a partir de esta tabla y de EncuestaOpcion.
+
+| Columna | Tipo | Nulo | Clave | Descripción y restricciones |
+|---|---|---|---|---|
+| Id | uuid | No | PK | |
+| EmpresaId | uuid | No | FK → Empresa | |
+| EncuestaVersionId | uuid | No | FK compuesta → EncuestaVersion | |
+| EncuestaSeccionId | uuid | Sí | FK → EncuestaSeccion | Sección a la que pertenece, si está agrupada |
+| CategoriaRiesgoId | uuid | Sí | FK → CategoriaRiesgo | Categoría asociada a la pregunta, si aplica |
 | PreguntaExploratoriaId | uuid | Sí | FK → PreguntaExploratoria | Pregunta de origen; nulo si la agregó el Responsable SST al editar |
 | Texto | varchar(500) | No | | Copia del texto, editable mientras la versión está en borrador |
-| TipoRespuesta | varchar(25) | No | | `respuesta_breve`, `seleccion_unica` o `seleccion_multiple` |
-| Obligatoria | boolean | No | | |
+| TipoRespuestaPreguntaId | uuid | No | FK → TipoRespuestaPregunta | Tipo de respuesta (`respuesta_breve`, `seleccion_unica` o `seleccion_multiple`) |
+| Obligatoria | boolean | No | | Por defecto `true` |
 | PeligroId | uuid | Sí | FK → Peligro | Copia del peligro asociado |
 | Orden | smallint | No | | Posición en la versión |
 
@@ -662,7 +724,7 @@ Copia de cada pregunta en una versión (RN-12), con su tipo, para que los cambio
 
 - UQ `(EncuestaVersionId, Orden)`.
 - UQ `(EncuestaVersionId, Id)`, para que una respuesta verifique que la pregunta es de su versión.
-- CHECK: si `TipoRespuesta = 'respuesta_breve'`, `PeligroId` es nulo.
+- Las preguntas de tipo `respuesta_breve` no llevan `PeligroId` ni opciones; lo valida la aplicación (D26).
 
 #### EncuestaOpcion
 
@@ -853,7 +915,7 @@ Metadatos de cada archivo guardado en el almacenamiento externo (D14). El archiv
 | NombreOriginal | varchar(260) | No | | |
 | TipoContenido | varchar(100) | No | | Tipo MIME, por ejemplo `image/png`; debe estar en la lista del tipo |
 | TamanoBytes | bigint | No | | No supera `TipoArchivo.TamanoMaximoMb` |
-| HashSha256 | char(64) | No | | Huella del contenido |
+| HashSha256 | varchar(64) | No | | Huella SHA-256 en hexadecimal |
 | SubidoPorId | uuid | Sí | FK compuesta → VinculoEmpresa | Nulo en las evidencias de un reporte anónimo de evento (D11) |
 | FechaSubida | timestamptz | No | | Lo fija el servidor |
 | Activo | boolean | No | | Por defecto `true`. Un archivo reemplazado o quitado pasa a `false` y queda en el historial (RN-90) |
@@ -972,6 +1034,7 @@ Aviso a un operador con vínculo (D28). Se ve dentro de Norvia y se envía por c
 | LeidaEn | timestamptz | Sí | | Nulo mientras no se lee |
 | CorreoEstado | varchar(10) | No | | `pendiente`, `en_proceso`, `enviado`, `fallido` (RN-78) |
 | CorreoIntentos | smallint | No | | Por defecto 0. CHECK `>= 0` |
+| CorreoProximoIntentoEn | timestamptz | Sí | | Próximo reintento si está `pendiente` o plazo de retoma si quedó `en_proceso` (D28, RN-78) |
 | CorreoEnviadoEn | timestamptz | Sí | | |
 | CorreoUltimoError | text | Sí | | |
 
@@ -987,8 +1050,10 @@ Aviso a un operador con vínculo (D28). Se ve dentro de Norvia y se envía por c
 | Relación | Cardinalidad | Cómo se implementa |
 |---|---|---|
 | Persona – Empresa | Muchos a muchos | Tabla intermedia VinculoEmpresa |
+| TipoRespuestaPregunta – pregunta | Uno a muchos | FK `TipoRespuestaPreguntaId` en PreguntaExploratoria y EncuestaPregunta |
 | EncuestaVersion – CategoriaRiesgo | Muchos a muchos | Tabla intermedia EncuestaCategoria |
 | Encuesta – EncuestaVersion | Uno a muchos | FK y UQ parcial: una versión publicada y un borrador a la vez |
+| EncuestaVersion – EncuestaSeccion | Uno a muchos | FK compuesta; agrupa opcionalmente a EncuestaPregunta |
 | Encuesta – VinculoEmpresa (participación) | Muchos a muchos | Tabla intermedia ParticipacionEncuesta |
 | DetalleRespuesta – EncuestaOpcion (opción múltiple) | Muchos a muchos | Tabla intermedia DetalleRespuestaOpcion |
 | Rubro – CategoriaRiesgo – PreguntaExploratoria – OpcionPregunta | Uno a muchos, en cadena | FK en la tabla hija |
@@ -1016,7 +1081,7 @@ PostgreSQL crea índices automáticamente para las PK y los valores únicos, per
 
 | Tabla | Índice | Consulta que acelera |
 |---|---|---|
-| Tarea | `(EmpresaId, ResponsableId, Estado)` | Mis tareas |
+| Tarea | `(EmpresaId, Estado, Prioridad)` | Plan de la empresa por estado y prioridad |
 | Tarea | `(EmpresaId, FechaLimite) WHERE Estado IN ('pendiente','en_progreso')` | Tareas vencidas y próximas |
 | RiesgoEmpresa | `(EmpresaId, Estado)` | Matriz de la empresa |
 | EvaluacionRiesgo | `(RiesgoEmpresaId, EvaluadoEn DESC)` | Última evaluación de cada riesgo |
@@ -1026,7 +1091,7 @@ PostgreSQL crea índices automáticamente para las PK y los valores únicos, per
 | DetalleRespuestaOpcion | `(EncuestaPreguntaId, EncuestaOpcionId)` | Reporte anónimo de opción múltiple |
 | Notificacion | `(EmpresaId, DestinatarioId, LeidaEn)` | Mis notificaciones sin leer |
 | Archivo | `(EmpresaId, TipoArchivoId, Activo)` | Archivos activos de un tipo (p. ej. el logo vigente) |
-| Notificacion | `(CorreoEstado) WHERE CorreoEstado IN ('pendiente','fallido')` | Reintentos de correo |
+| Notificacion | `(CorreoProximoIntentoEn) WHERE CorreoEstado = 'pendiente'` | Reintentos de correo |
 | RegistroAuditoria | `(EmpresaId, Fecha DESC)` y `(Entidad, EntidadId)` | Consulta de auditoría |
 
 ## 8. Normalización
@@ -1120,7 +1185,7 @@ Estas columnas repiten un dato a propósito, sin romper la 3FN:
 | RN-32 | App | Se calcula al consultar el perfil a partir de `Empresa.TrabajadoresPermanentes` con la tabla del art. 14; no se guarda (HU-028) |
 | RN-49, RN-50, RN-51 | BD y App | Estados y UQ parciales en VersionDocumento; la aplicación reemplaza los marcadores (los datos que faltan quedan como `[Completar: …]`), solo edita la versión en `borrador` y no la aprueba mientras quede un `[Completar: …]` |
 | RN-52 | App | La matriz en PDF (HU-075), las políticas vigentes impresas (HU-076) y las cifras del panel (HU-087, HU-089) se calculan desde las tablas al pedirlas; no se guardan |
-| RN-68 | BD y App | CHECK de `TipoRespuesta`; validación de la respuesta según el tipo (FluentValidation y Zod) |
+| RN-68 | BD y App | Catálogo `TipoRespuestaPregunta` y FK `TipoRespuestaPreguntaId`; validación de respuesta breve sin peligro y formato de respuesta en la aplicación (FluentValidation y Zod) |
 | RN-69 | App | Validación al enviar |
 | RN-70 | BD y App | `Encuesta.Estado` y `EncuestaVersion.Estado` con UQ parcial; validación al responder |
 | RN-71 | BD | PK `(EncuestaId, VinculoEmpresaId)` en ParticipacionEncuesta |
