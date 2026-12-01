@@ -100,8 +100,10 @@ Base: `http://localhost:5167`.
 |---|---|---|
 | POST | `/api/auth/login/plataforma` | `{ "email", "password" }` |
 | POST | `/api/auth/login/empresa` | `{ "email", "password", "idEmpresa" }` |
-| POST | `/api/auth/refresh` | `{ "refreshToken" }` |
-| POST | `/api/auth/logout` | `{ "refreshToken" }` |
+| POST | `/api/auth/refresh` | (sin body; cookie HttpOnly del refresh) |
+| POST | `/api/auth/logout` | (sin body; cookie HttpOnly del refresh) |
+
+En Postman: **Settings → Cookies** (o interceptor) para guardar `Set-Cookie` tras el login, y enviar la cookie en refresh/logout. El JSON de sesión solo trae `accessToken` y `expiresIn`.
 
 Staff seed: variables `StaffSeed__*` en `Norvia.API/.env`.
 
@@ -120,7 +122,6 @@ Header: `Authorization: Bearer {{accessToken}}`.
 ```js
 const res = pm.response.json();
 pm.environment.set("accessToken", res.accessToken);
-pm.environment.set("refreshToken", res.refreshToken);
 ```
 
 Collection → Auth → Bearer → `{{accessToken}}`.

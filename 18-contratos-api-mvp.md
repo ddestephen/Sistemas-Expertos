@@ -69,15 +69,15 @@ Los nombres de propiedad en `errors` coinciden con el **nombre de la propiedad d
 |---|---|---|---|---|---|---|---|
 | HU-018 | POST | `api/auth/login/plataforma` | `LoginPlataformaRequestDto` | `SesionResponseDto` | — `[AllowAnonymous]` | — | ✅ |
 | HU-018 | POST | `api/auth/login/empresa` | `LoginEmpresaRequestDto` | `SesionResponseDto` | — | — | ✅ |
-| HU-018 | POST | `api/auth/refresh` | `RefrescarSesionRequestDto` | `SesionResponseDto` | — | — | ✅ |
-| HU-018 | POST | `api/auth/logout` | `CerrarSesionRequestDto` | 204 | — | — | ✅ |
+| HU-018 | POST | `api/auth/refresh` | (sin body; cookie HttpOnly) | `SesionResponseDto` | — | — | ✅ |
+| HU-018 | POST | `api/auth/logout` | (sin body; cookie HttpOnly) | 204 | — | — | ✅ |
 | HU-095 | GET | `api/prueba/plataforma` | — | texto | `prueba.plataforma` | `admin_plataforma` | ✅ |
 | HU-095 | GET | `api/prueba/empresa` | — | texto | `prueba.empresa` | `admin_empresa` | ✅ |
 | HU-095 | — | (cualquier nueva ruta) | — | — | ver §3 doc 17 | según HU | 🚧 |
 | HU-102 | — | — | — | — | — | — | ➖ Front (react-router) |
 | HU-098 | — | pruebas de integración (`backend/Norvia.Tests`, `dotnet test`) | — | — | — | — | ✅ |
 
-`SesionResponseDto`: `{ accessToken, refreshToken, expiresIn }`.
+`SesionResponseDto`: `{ accessToken, expiresIn }`. El refresh opaco va en cookie HttpOnly (`Cookies__RefreshName`); el cliente usa `credentials: include` / `withCredentials`.
 
 ---
 
@@ -399,8 +399,8 @@ Cada fila enlaza la sección del anexo con el cuerpo JSON. **Req** = cuerpo de e
 |---|---|---|---|---|---|
 | HU-018 | POST | `/api/auth/login/plataforma` | JSON | `SesionResponseDto` | Auth |
 | HU-018 | POST | `/api/auth/login/empresa` | JSON | `SesionResponseDto` | Auth |
-| HU-018 | POST | `/api/auth/refresh` | JSON | `SesionResponseDto` | Auth |
-| HU-018 | POST | `/api/auth/logout` | JSON | 204 | Auth |
+| HU-018 | POST | `/api/auth/refresh` | cookie | `SesionResponseDto` | Auth |
+| HU-018 | POST | `/api/auth/logout` | cookie | 204 | Auth |
 | HU-022 | POST | `/api/auth/contrasena/solicitud` | JSON | 202 | Contraseña |
 | HU-022 | POST | `/api/auth/contrasena/confirmacion` | JSON | 204 | Contraseña |
 | HU-114 | POST | `/api/auth/contrasena/establecer` | JSON | 204 | Contraseña |
@@ -510,18 +510,16 @@ Cada fila enlaza la sección del anexo con el cuerpo JSON. **Req** = cuerpo de e
 }
 ```
 
-**Response 200** — `SesionResponseDto`
+**Response 200** — `SesionResponseDto` + `Set-Cookie` HttpOnly del refresh (nombre `Cookies__RefreshName`)
 
 | Campo | Tipo | Descripción |
 |---|---|---|
 | `accessToken` | string | JWT (Bearer). Claims: `sub` (Acceso), `tipo_sesion`, `email` (correo de la cuenta, HU-022), `tiene_password` (`"true"` o `"false"`: una cuenta creada con Microsoft puede no tener contraseña; solo para la interfaz), rol y, en sesión de empresa, `vinculo_id` y `empresa_id` cifrado |
-| `refreshToken` | string | Opaco; solo en body, no en header |
 | `expiresIn` | int | Segundos de vida del access token |
 
 ```json
 {
   "accessToken": "eyJhbGciOiJIUzI1NiIs...",
-  "refreshToken": "8f3c2a1b-....",
   "expiresIn": 900
 }
 ```
@@ -556,31 +554,19 @@ Cada fila enlaza la sección del anexo con el cuerpo JSON. **Req** = cuerpo de e
 
 #### `POST /api/auth/refresh`
 
-**Request** — `RefrescarSesionRequestDto`
+**Request:** sin body. El refresh opaco viaja en la cookie HttpOnly. El navegador debe enviar credenciales (`withCredentials` / `credentials: 'include'`).
 
-```json
-{
-  "refreshToken": "8f3c2a1b-...."
-}
-```
+**Response 200:** nuevo `SesionResponseDto` y nueva cookie (rotación de refresh).
 
-**Response 200:** nuevo `SesionResponseDto` (rotación de refresh).
-
-**Errores:** 401 `auth.sesion_invalida`
+**Errores:** 401 `auth.sesion_invalida` (sin cookie o refresh inválido); en ese caso se borra la cookie.
 
 ---
 
 #### `POST /api/auth/logout`
 
-**Request** — `CerrarSesionRequestDto`
+**Request:** sin body. Cookie opcional.
 
-```json
-{
-  "refreshToken": "8f3c2a1b-...."
-}
-```
-
-**Response 204:** sin cuerpo.
+**Response 204:** sin cuerpo; siempre borra la cookie.
 
 ---
 

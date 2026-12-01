@@ -10,6 +10,7 @@
 
 | Fecha | Quién | En una frase | Detalle |
 |-------|--------|--------------|---------|
+| 2026-11-30 | Equipo (redactado con Claude Code) | **Refresh en cookie HttpOnly (HU-018):** el refresh deja de ir en el JSON y en `localStorage`; login/refresh ponen `Set-Cookie` y refresh/logout leen la cookie; CORS con credenciales; el access JWT sigue en memoria | [Ver cambio](#cambio-2026-11-30-refresh-cookie) |
 | 2026-11-30 | Equipo (redactado con Claude Code) | **Landing, versión 5:** portada centrada al estilo de Slack con la ventana de la app debajo, sellos tipográficos en lugar de íconos, "Cómo funciona" en cinco cards que se expanden, el reglamento en una franja de la marca, capturas reales de la app para cada rol, preguntas frecuentes a la izquierda, secciones más altas y animaciones; sale la sección del problema | [Ver cambio](#cambio-2026-11-30-landing-v5) |
 | 2026-11-29 | Jesús Zepeda | **Sincronización del modelo de datos y diagramas con EF Core (`53 tablas`):** auditoría completa de `NorviaDbContextModelSnapshot.cs` (`development`, incluyendo `HU-121`); se documentan las 4 tablas omitidas (`PlantillaCorreo`, `TipoDocumentoIdentidad`, `TipoRespuestaPregunta`, `EncuestaSeccion`), se corrigen tipos/FKs/índices (`Permiso.Id uuid`, `Persona.TipoDocumentoEspecificacion`, `EncuestaPregunta`, `Notificacion.CorreoProximoIntentoEn`, `Archivo.HashSha256 varchar(64)`, bloques rotos de `Permiso` en `15`), y se regenera [Diagramas.drawio](Diagramas.drawio) con las 2 páginas maestras al día | [Ver cambio](#cambio-2026-11-29-diagramas-y-modelo-53) |
 | 2026-11-29 | Equipo (redactado con Claude Code) | **Color y logo de la empresa implementados (HU-121):** `Empresa.ColorMarca`, tabla `ArchivoEmpresa` y tipos `logo_claro` y `logo_oscuro` (migración `MarcaEmpresa`); cinco rutas bajo `api/empresas/marca` con sus permisos y su auditoría; la web calcula la escala al cargar y la aplica a toda la app, muestra el logo en el menú y tiene la pantalla «Color y logo» con colores sugeridos del logo; 17 pruebas nuevas | [Ver cambio](#cambio-2026-11-29-hu-121-implementada) |
@@ -94,6 +95,50 @@
 | 2026-11-09 | Jonathan | Acceso por **vínculo** por empresa (sin login global); modelo **Persona**; producto **Norvia** | [Ver cambio](#cambio-2026-11-09) |
 
 *(Cada fila nueva se agrega **arriba** de esta tabla.)*
+
+---
+
+## Cambio `2026-11-30-refresh-cookie` {#cambio-2026-11-30-refresh-cookie}
+
+| | |
+|---|---|
+| **Quién documentó** | Equipo (redactado con Claude Code) |
+| **Fecha** | 2026-11-30 |
+| **Alcance** | HU-018 / RN-66 / D25: transporte del refresh. Backend (`CookiesOpciones`, `AuthController`, CORS), frontend (`withCredentials`, sesión), pruebas, contratos `18`, arquitectura `16`, `example.env` / compose. Sin cambio del modelo `RefreshToken` en BD. |
+
+### El problema (por qué hubo que cambiar)
+
+1. El refresh viajaba en el JSON de login/refresh y el front lo guardaba en `localStorage`, donde JavaScript (y XSS) pueden leerlo.
+2. Había variables `Cookies__*` en los `.env` sin código que las usara, y en staging/prod el `Domain` llevaba `https://`, inválido para `Set-Cookie`.
+
+### Qué se decidió y por qué
+
+| Decisión | Qué significa | Por qué ayuda |
+|----------|---------------|---------------|
+| Cookie HttpOnly del refresh | `Set-Cookie` en login/refresh; refresh/logout sin body | JS no ve el secreto; el navegador lo reenvía con credenciales |
+| Access solo en memoria + Bearer | Sin cookie de access en este cambio | Misma UX de sesión corta; `Cookies__AccessName` queda reservado |
+| `SesionResponseDto` = access + expiresIn | Resultado interno `SesionEmitidaDto` con refresh plano | Contrato HTTP limpio; Application sigue emitiendo el opaco |
+| CORS `AllowCredentials` + orígenes explícitos | Nunca `*` | Obligatorio para cookie cross-site (Vercel → Render) |
+| Restaurar con `norvia.sesionId` | Marca no secreta; la cookie hace el refresh | Al recargar se pide access nuevo sin guardar refresh en storage |
+
+### Cómo quedó (resumen)
+
+- Login empresa/plataforma/Microsoft y refresh: cookie + JSON `{ accessToken, expiresIn }`.
+- Front: `withCredentials`, sin `norvia.refreshToken`; sync entre pestañas por `sesionId` / `motivoFin`.
+- Local: `SameSite=lax`, `Secure=false`, `Domain=localhost`. Staging/prod: `none` + `Secure` + hostname de Render.
+
+### Trabajo hecho
+
+- Backend: opciones, helper de cookie, `AHttpSesion`, servicios sin request DTO de refresh/logout, eliminación de esos DTO/validadores.
+- Front: `cliente.ts`, `sesion.ts`, `estadoSesion.ts`.
+- Pruebas: clientes con `HandleCookies`; asserts sin `refreshToken` en JSON.
+- Docs: `18-contratos-api-mvp.md`, `16-arquitectura-backend-frontend.md`, `17-guia-permisos-seeder-y-pruebas.md` (Postman sin body de refresh), `frontend/README.md`.
+
+### Antes / ahora (HU)
+
+| HU | Antes | Ahora |
+|----|--------|--------|
+| HU-018 | Refresh en body y localStorage | Refresh en cookie HttpOnly; access en memoria |
 
 ---
 

@@ -71,7 +71,7 @@ backend/
 │   │   └── UnidadDeTrabajo.cs
 │   ├── Seguridad/              JwtTokenServicio, CifradorEmpresaId, HasherPassword
 │   ├── Tiempo/                 RelojBaseDatos
-│   ├── Opciones/               JwtOpciones, CifradoOpciones, StaffSeedOpciones
+│   ├── Opciones/               JwtOpciones, CookiesOpciones, CifradoOpciones, StaffSeedOpciones
 │   └── DependencyInjection.cs
 └── Norvia.API/
     ├── Controllers/            <Modulo>Controller (delgados)
@@ -123,8 +123,11 @@ public sealed record LoginEmpresaRequestDto
     public string IdEmpresa { get; init; } = string.Empty;
 }
 
-// Auth/DTOs/SesionResponseDto.cs (compartido por varios slices del módulo)
-public sealed record SesionResponseDto(string AccessToken, string RefreshToken, int ExpiresIn);
+// Auth/DTOs/SesionResponseDto.cs (JSON público: el refresh va en cookie HttpOnly)
+public sealed record SesionResponseDto(string AccessToken, int ExpiresIn);
+
+// Auth/DTOs/SesionEmitidaDto.cs (interno: cuerpo + refresh plano para Set-Cookie)
+public sealed record SesionEmitidaDto(SesionResponseDto Cuerpo, string RefreshPlano);
 
 // LoginEmpresa/Validators/LoginEmpresaValidator.cs
 public sealed class LoginEmpresaValidator : AbstractValidator<LoginEmpresaRequestDto>
@@ -155,7 +158,7 @@ public sealed class LoginEmpresaServicio(
     IReloj reloj,
     EmisorSesion emisor) : IServicioCasoDeUso      // EmisorSesion: pieza del módulo Auth
 {
-    public async Task<Resultado<SesionResponseDto>> EjecutarAsync(LoginEmpresaRequestDto req, CancellationToken ct)
+    public async Task<Resultado<SesionEmitidaDto>> EjecutarAsync(LoginEmpresaRequestDto req, CancellationToken ct)
     {
         if (!cifrador.TryDescifrar(req.IdEmpresa, out var empresaId))
             return Errores.CredencialesInvalidas;
@@ -170,11 +173,11 @@ public sealed class LoginEmpresaServicio(
 
         var ahora = await reloj.AhoraAsync(ct);
         var sesion = new SesionToken(acceso.Id, TipoSesion.Empresa, vinculo.Id, vinculo.EmpresaId, vinculo.Rol.Codigo);
-        var (fila, respuesta) = emisor.Emitir(sesion, ahora);   // arma JWT + fila de refresh, no guarda
+        var (fila, emitida) = emisor.Emitir(sesion, ahora);   // arma JWT + fila de refresh, no guarda
 
         repo.AgregarRefresh(fila);
         await uow.GuardarCambiosAsync(ct);                  // una sola vez por caso de uso
-        return respuesta;
+        return emitida;                                     // la API pone Set-Cookie y serializa solo Cuerpo
     }
 }
 ```
@@ -273,7 +276,7 @@ Request → ValidacionFiltro → IValidator<Request> (FluentValidation)
 ## 8. Configuración
 
 1. **Patrón Options:**
-   - `JwtOpciones` (Key, Issuer, Audience, AccessMinutos, RefreshDias), `CifradoOpciones` (EmpresaIdKey), `StaffSeedOpciones` y `MicrosoftOpciones` (ClientId, ClientSecret, Tenant, RedirectUris permitidas; D29);
+   - `JwtOpciones` (Key, Issuer, Audience, AccessMinutos, RefreshDias), `CookiesOpciones` (RefreshName, Domain sin esquema, SameSite, Secure; cookie HttpOnly del refresh), `CifradoOpciones` (EmpresaIdKey), `StaffSeedOpciones` y `MicrosoftOpciones` (ClientId, ClientSecret, Tenant, RedirectUris permitidas; D29);
    - se enlazan una sola vez con `AddOptions<T>().Bind(...).ValidateDataAnnotations().ValidateOnStart()`.
 2. **Los servicios reciben `IOptions<T>`,** nunca `IConfiguration`. Así la clave del JWT se lee en un solo lugar.
 3. **La autenticación HTTP (`AddJwtBearer`) se configura en la API** (`Extensiones/AutenticacionExtensiones`), usando `JwtOpciones`. Infrastructure solo **genera** tokens.
